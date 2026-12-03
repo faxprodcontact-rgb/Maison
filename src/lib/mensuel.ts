@@ -90,3 +90,51 @@ export function chaine(lignes: LigneMensuelle[], ligne: LigneMensuelle): string[
   }
   return ids
 }
+
+export type PartVersement = {
+  cle: string
+  /** Ses abonnements, plus sa part de ceux payés à deux */
+  charges: number
+  /** Ce qu'il devrait verser chaque mois, marge comprise, arrondi à l'euro supérieur */
+  recommande: number
+  /** Ce qu'il verse aujourd'hui chaque mois (sa part des versements à deux comprise) */
+  actuel: number
+}
+
+/**
+ * Combien chacun devrait mettre sur le compte chaque mois pour couvrir les abonnements du mois :
+ * ses propres abonnements, sa part de ceux payés à deux, et sa part de la marge (partagée à parts égales).
+ */
+export function recommandation(lignes: LigneMensuelle[], mois: string, cles: string[], marge: number) {
+  const n = Math.max(1, cles.length)
+  const enCours = lignes.filter((l) => l.frequence === 'mensuel' && compteDans(l, mois))
+  const somme = (sens: LigneMensuelle['sens'], qui: string | null) =>
+    enCours.filter((l) => l.sens === sens && (l.qui ?? null) === qui).reduce((s, l) => s + enCentimes(l.montant), 0)
+  // Une ligne au nom de quelqu'un qui n'est plus dans le foyer compte comme « à deux »
+  const communs = (sens: LigneMensuelle['sens']) =>
+    enCours
+      .filter((l) => l.sens === sens && (l.qui === null || !cles.includes(l.qui)))
+      .reduce((s, l) => s + enCentimes(l.montant), 0)
+  const chargesCommunes = communs('depense')
+  const versementsCommuns = communs('revenu')
+  const margeCentimes = Math.max(0, enCentimes(marge))
+  const parts: PartVersement[] = cles.map((cle) => {
+    const charges = somme('depense', cle) + chargesCommunes / n
+    return {
+      cle,
+      charges: Math.round(charges) / 100,
+      recommande: Math.ceil((charges + margeCentimes / n) / 100 - 1e-9),
+      actuel: Math.round(somme('revenu', cle) + versementsCommuns / n) / 100,
+    }
+  })
+  const totalCharges = enCours.filter((l) => l.sens === 'depense').reduce((s, l) => s + enCentimes(l.montant), 0)
+  const totalRecommande = parts.reduce((s, p) => s + p.recommande * 100, 0)
+  return {
+    parts,
+    totalCharges: totalCharges / 100,
+    totalRecommande: totalRecommande / 100,
+    /** Ce qui reste chaque mois avec ces versements, et sur un an */
+    resteParMois: (totalRecommande - totalCharges) / 100,
+    resteParAn: ((totalRecommande - totalCharges) * 12) / 100,
+  }
+}

@@ -17,6 +17,7 @@ import {
 import { table } from '../lib/supabase'
 import type { LigneMensuelle } from '../lib/types'
 import { useLive } from '../lib/useLive'
+import { CombienVerser } from './CombienVerser'
 import { Sheet } from './Sheet'
 import { useToast } from './Toast'
 import { BoutonAjouter, Champ, Chargement, Choix, Erreur, Groupe, Liste, Pastille, Section } from './ui'
@@ -177,6 +178,8 @@ export function OngletMensuel() {
               </AjouterLigne>
             </Liste>
           </Section>
+
+          {regulier.depense > 0 && <CombienVerser lignes={lignes} mois={moisCourant} />}
 
           {vue.ponctuels.length > 0 && (
             <Section titre="Versements ponctuels">
