@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { type FormEvent, useMemo, useState } from 'react'
 import { Sheet } from '../components/Sheet'
 import { useToast } from '../components/Toast'
+import { OngletMensuel } from '../components/Mensuel'
 import { OngletProjets } from '../components/Projets'
 import { BoutonAjouter, Champ, Choix, Erreur, Groupe, Liste, Pastille, Section, TitrePage, Vide } from '../components/ui'
 import { calculerSolde } from '../lib/budget'
@@ -12,7 +13,7 @@ import { table } from '../lib/supabase'
 import type { Depense, Solde } from '../lib/types'
 import { useLive } from '../lib/useLive'
 
-type OngletBudget = 'depenses' | 'travaux' | 'envie'
+type OngletBudget = 'depenses' | 'mensuel' | 'travaux' | 'envie'
 
 export function Budget() {
   const [onglet, setOnglet] = useState<OngletBudget>('depenses')
@@ -26,12 +27,19 @@ export function Budget() {
           changer={setOnglet}
           options={[
             { valeur: 'depenses', libelle: 'Dépenses' },
+            { valeur: 'mensuel', libelle: 'Mensuel' },
             { valeur: 'travaux', libelle: 'Travaux à venir' },
             { valeur: 'envie', libelle: 'Envies' },
           ]}
         />
       </div>
-      {onglet === 'depenses' ? <OngletDepenses /> : <OngletProjets key={onglet} genre={onglet} />}
+      {onglet === 'depenses' ? (
+        <OngletDepenses />
+      ) : onglet === 'mensuel' ? (
+        <OngletMensuel />
+      ) : (
+        <OngletProjets key={onglet} genre={onglet} />
+      )}
     </>
   )
 }

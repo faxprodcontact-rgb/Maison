@@ -168,3 +168,22 @@ export type Document = {
   ajoute_par: string | null
   cree_le: string
 }
+
+/** Budget → Mensuel : un abonnement ou une charge payés chaque mois, ou de l'argent versé sur le compte. */
+export type LigneMensuelle = {
+  id: string
+  sens: 'depense' | 'revenu'
+  titre: string
+  montant: number
+  frequence: 'mensuel' | 'ponctuel'
+  /** Qui verse l'argent (null : nous deux) */
+  qui: string | null
+  /** Mensuel : premier mois compté (AAAA-MM-01). Ponctuel : date du versement. */
+  debut: string
+  /** Mensuel : dernier mois compté (AAAA-MM-01), null tant que la ligne continue */
+  fin: string | null
+  /** Ligne dont celle-ci prend la suite après un changement de montant */
+  suite_de: string | null
+  cree_par: string | null
+  cree_le: string
+}
