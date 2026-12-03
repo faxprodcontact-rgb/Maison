@@ -43,7 +43,7 @@ export function Sheet({ ouvert, fermer, titre, children }: Props) {
         aria-modal="true"
         aria-labelledby={idTitre}
         tabIndex={-1}
-        className="panneau relative flex max-h-[92dvh] w-full max-w-xl flex-col rounded-t-[2rem] bg-surface shadow-[0_-6px_0_var(--zone)] outline-none"
+        className="panneau relative flex max-h-[92dvh] w-full max-w-xl flex-col rounded-t-[2rem] bg-surface shadow-[0_-6px_0_var(--zone)] outline-none [touch-action:pan-y_pinch-zoom]"
       >
         <span className="mx-auto mt-2.5 h-1.5 w-11 rounded-full bg-surface-2" aria-hidden="true" />
         <div className="flex items-center gap-3 px-5 pt-3 pb-2">
@@ -59,7 +59,10 @@ export function Sheet({ ouvert, fermer, titre, children }: Props) {
             <X size={20} strokeWidth={2.75} />
           </button>
         </div>
-        <div className="overflow-y-auto px-5 pt-2 pb-[calc(env(safe-area-inset-bottom)+1.25rem)]">{children}</div>
+        {/* Le panneau ne défile que de haut en bas, jamais sur le côté */}
+        <div className="overflow-x-hidden overflow-y-auto overscroll-contain px-5 pt-2 pb-[calc(env(safe-area-inset-bottom)+1.25rem)]">
+          {children}
+        </div>
       </div>
     </div>,
     document.body,

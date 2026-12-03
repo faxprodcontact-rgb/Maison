@@ -265,6 +265,19 @@
     color: var(--encre-3);
     font-weight: 500;
   }
+  /* Sur iPhone, les champs date, mois et heure gardent une largeur minimale et débordent sur le côté */
+  .champ:is([type='date'], [type='month'], [type='time'], [type='datetime-local']) {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    min-height: calc(1.5em + 1.6rem + 4px);
+    text-align: left;
+  }
+  .champ::-webkit-date-and-time-value {
+    text-align: left;
+  }
 
   .puce {
     display: inline-flex;
