@@ -176,7 +176,7 @@ export type LigneMensuelle = {
   titre: string
   montant: number
   frequence: 'mensuel' | 'ponctuel'
-  /** Qui verse l'argent (null : nous deux) */
+  /** Qui paie l'abonnement ou qui verse l'argent (null : nous deux) */
   qui: string | null
   /** Mensuel : premier mois compté (AAAA-MM-01). Ponctuel : date du versement. */
   debut: string

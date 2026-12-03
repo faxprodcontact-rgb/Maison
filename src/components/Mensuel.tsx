@@ -283,6 +283,7 @@ function LigneListe({ ligne: l, ouvrir }: { ligne: LigneMensuelle; ouvrir: () =>
   const details: string[] = []
   if (l.frequence === 'ponctuel') details.push(majuscule(jourAvecAnnee(l.debut)), prenom ?? 'À deux')
   else if (l.sens === 'revenu') details.push(prenom ? `Versé par ${prenom}` : 'Versé à deux')
+  else details.push(prenom ? `Payé par ${prenom}` : 'Payé à deux')
   if (l.frequence === 'mensuel' && l.fin) {
     details.push(
       moisDe(l.fin) === moisCourant ? `Dernier mois : ${libelleMois(moisCourant)}` : `Arrêté après ${libelleMois(moisDe(l.fin))}`,
@@ -296,7 +297,12 @@ function LigneListe({ ligne: l, ouvrir }: { ligne: LigneMensuelle; ouvrir: () =>
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[1.02rem]">{l.titre}</span>
-          {details.length > 0 && <span className="mt-0.5 block text-[0.85rem] text-encre-2">{details.join(' · ')}</span>}
+          {details.length > 0 && (
+            <span className="mt-0.5 flex items-center gap-1.5 text-[0.85rem] text-encre-2">
+              {l.sens === 'depense' && <Pastille cle={l.qui} taille={16} decoratif />}
+              <span className="min-w-0">{details.join(' · ')}</span>
+            </span>
+          )}
         </span>
         <span className="nombre font-semibold">{euros(Number(l.montant))}</span>
       </button>
@@ -372,7 +378,7 @@ function FormulaireMensuel({
       frequence,
       montant: valeur,
       titre: majuscule(titre.trim()),
-      qui: sens === 'revenu' && qui ? qui : null,
+      qui: qui || null,
       debut: mensuel ? premierJour(debutChoisi) : date || aujourdhui(),
     }
     fini()
@@ -486,19 +492,20 @@ function FormulaireMensuel({
               />
             </Groupe>
           )}
-          <Groupe etiquette="Qui le verse ?">
-            <Choix
-              etiquette="Qui le verse ?"
-              valeur={qui}
-              changer={setQui}
-              options={[
-                { valeur: '', libelle: <><Pastille cle={null} taille={18} decoratif /> Nous deux</> },
-                ...membres.map((m) => ({ valeur: m.cle, libelle: <><Pastille cle={m.cle} taille={18} decoratif /> {m.prenom}</> })),
-              ]}
-            />
-          </Groupe>
         </>
       )}
+
+      <Groupe etiquette={depense ? 'Qui paie ?' : 'Qui le verse ?'}>
+        <Choix
+          etiquette={depense ? 'Qui paie ?' : 'Qui le verse ?'}
+          valeur={qui}
+          changer={setQui}
+          options={[
+            { valeur: '', libelle: <><Pastille cle={null} taille={18} decoratif /> Nous deux</> },
+            ...membres.map((m) => ({ valeur: m.cle, libelle: <><Pastille cle={m.cle} taille={18} decoratif /> {m.prenom}</> })),
+          ]}
+        />
+      </Groupe>
 
       {mensuel && !ligne.suite_de && (
         <Champ etiquette="Compté à partir de" aide={!existante && 'Laissez ce mois-ci si vous commencez le suivi maintenant.'}>
@@ -609,7 +616,9 @@ function FicheArretee({
         <span className="text-[1rem] font-semibold text-encre-2"> / mois</span>
       </p>
       <p className="mt-2 mb-6 text-encre-2">
-        {ligne.sens === 'revenu' && `${ligne.qui ? `Versé par ${membre(ligne.qui)?.prenom}` : 'Versé à deux'}. `}
+        {ligne.sens === 'revenu'
+          ? `${ligne.qui ? `Versé par ${membre(ligne.qui)?.prenom}` : 'Versé à deux'}. `
+          : `${ligne.qui ? `Payé par ${membre(ligne.qui)?.prenom}` : 'Payé à deux'}. `}
         {debut === fin ? `Compté seulement en ${libelleMois(debut)}` : `Compté ${deMois(debut)} à ${libelleMois(fin)}`}, et ça reste
         dans le rab cumulé.
       </p>
