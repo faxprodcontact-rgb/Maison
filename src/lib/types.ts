@@ -184,6 +184,17 @@ export type LigneMensuelle = {
   fin: string | null
   /** Ligne dont celle-ci prend la suite après un changement de montant */
   suite_de: string | null
+  /** Mensuel : jour du mois du prélèvement ou du versement (null : pas encore précisé, compté le 1er) */
+  jour: number | null
+  cree_par: string | null
+  cree_le: string
+}
+
+/** Un relevé du solde du compte commun, saisi à la main : le dernier fait foi. */
+export type ReleveCompte = {
+  id: string
+  solde: number
+  le: string
   cree_par: string | null
   cree_le: string
 }

@@ -1,4 +1,4 @@
-import { ChevronDown, Plus, Repeat } from 'lucide-react'
+import { ChevronDown, Landmark, Plus, Receipt, Repeat } from 'lucide-react'
 import { type FormEvent, type ReactNode, useMemo, useState } from 'react'
 import { euros, lireMontant } from '../lib/categories'
 import { aujourdhui, jourAvecAnnee, majuscule, nomMois } from '../lib/dates'
@@ -8,14 +8,17 @@ import {
   bilanRegulier,
   chaine,
   compteDans,
+  dateDansLeMois,
   decalerMois,
   historique,
   moisDe,
+  mouvements,
   premierJour,
   remplacees,
+  soldeAu,
 } from '../lib/mensuel'
 import { table } from '../lib/supabase'
-import type { LigneMensuelle } from '../lib/types'
+import type { LigneMensuelle, ReleveCompte } from '../lib/types'
 import { useLive } from '../lib/useLive'
 import { CombienVerser } from './CombienVerser'
 import { Sheet } from './Sheet'
@@ -34,6 +37,24 @@ function deMois(mois: string): string {
   return /^[aeiouyàâéèêîôû]/i.test(nom) ? `d’${nom}` : `de ${nom}`
 }
 
+/** « le 1er », « le 15 » */
+function leJour(jour: number): string {
+  return jour === 1 ? 'le 1er' : `le ${jour}`
+}
+
+/** « 1 103,86 € », « −12,40 € » */
+function montantSigne(montant: number): string {
+  return montant < 0 ? `−${euros(-montant)}` : euros(montant)
+}
+
+/** « 1103,86 », « -12,4 » ou « −12,4 » → nombre (zéro et négatif permis) ; null si invalide */
+function lireSolde(texte: string): number | null {
+  const t = texte.replace(/\s/g, '').replace('€', '').replace('−', '-').replace(',', '.')
+  if (t === '' || t === '-' || t === '.') return null
+  const n = Number(t)
+  return Number.isFinite(n) ? Math.round(n * 100) / 100 : null
+}
+
 /** « +12,50 € », « −8,00 € », « 0,00 € » */
 function signe(montant: number): string {
   if (montant > 0) return `+${euros(montant)}`
@@ -49,21 +70,35 @@ export function OngletMensuel() {
   const [edition, setEdition] = useState<Partial<LigneMensuelle> | null>(null)
   const [voirHistorique, setVoirHistorique] = useState(false)
   const [voirArretees, setVoirArretees] = useState(false)
+  const [voirAVenir, setVoirAVenir] = useState(false)
+  const [voirAnciennes, setVoirAnciennes] = useState(false)
+  const [soldeOuvert, setSoldeOuvert] = useState(false)
+  const { membre } = useFoyer()
   const { lignes, erreur, recharger } = useLive<LigneMensuelle>('mensuel', () =>
     table('mensuel').select('*').order('montant', { ascending: false }).order('cree_le'),
   )
-  const moisCourant = moisDe(aujourdhui())
+  const { lignes: releves } = useLive<ReleveCompte>('compte', () =>
+    table('compte').select('*').order('le', { ascending: false }).order('cree_le', { ascending: false }).limit(1),
+  )
+  const auj = aujourdhui()
+  const moisCourant = moisDe(auj)
+  const finDuMois = dateDansLeMois(moisCourant, 31)
+  const releve = releves?.[0] ?? null
 
   const vue = useMemo(() => {
     const toutes = lignes ?? []
     const cachees = remplacees(toutes)
     const enCours = toutes.filter((l) => l.frequence === 'mensuel' && compteDans(l, moisCourant))
     const ponctuels = toutes.filter((l) => l.frequence === 'ponctuel').sort((a, b) => b.debut.localeCompare(a.debut))
+    const supplementaires = ponctuels.filter((l) => l.sens === 'depense')
     const mois = historique(toutes, moisCourant)
     return {
       depenses: enCours.filter((l) => l.sens === 'depense'),
       versements: enCours.filter((l) => l.sens === 'revenu'),
-      ponctuels,
+      versementsPonctuels: ponctuels.filter((l) => l.sens === 'revenu'),
+      supCeMois: supplementaires.filter((l) => moisDe(l.debut) === moisCourant),
+      supAnciennes: supplementaires.filter((l) => moisDe(l.debut) < moisCourant),
+      supTotalCeMois: bilanDuMois(supplementaires, moisCourant).depense,
       arretees: toutes.filter(
         (l) => l.frequence === 'mensuel' && l.fin !== null && moisDe(l.fin) < moisCourant && !cachees.has(l.id),
       ),
@@ -72,11 +107,15 @@ export function OngletMensuel() {
       mois,
       cumul: mois.at(-1)?.cumul ?? 0,
       depart: mois[0]?.mois ?? null,
+      solde: releve ? soldeAu(toutes, releve, auj) : null,
+      soldeFinDuMois: releve ? soldeAu(toutes, releve, finDuMois) : null,
+      aVenir: mouvements(toutes, auj, finDuMois, releve?.le === auj ? releve.cree_le : undefined),
     }
-  }, [lignes, moisCourant])
+  }, [lignes, moisCourant, releve, auj, finDuMois])
 
   const { regulier } = vue
   const vide = lignes !== null && lignes.length === 0
+  const auteurReleve = releve?.cree_par ? membre(releve.cree_par)?.prenom : undefined
   const nomMoisCourant = libelleMois(moisCourant).split(' ')[0]
 
   return (
@@ -86,34 +125,102 @@ export function OngletMensuel() {
 
       {lignes && (
         <div className="mx-3 rounded-[1.6rem] bg-encre p-5 text-fond">
-          <p className="flex items-center gap-2 font-semibold opacity-80">
-            <Repeat size={17} /> Dépenses et revenus mensuels
-          </p>
-          <p className="nombre mt-3 text-[2.8rem] leading-none font-bold tracking-tight" style={{ fontStretch: '85%' }}>
-            {signe(regulier.reste)}
-          </p>
-          {vide ? (
-            <p className="mt-3 leading-snug opacity-75">
-              Notez vos abonnements et ce que vous versez sur le compte : vous verrez si ça suffit, ce qui reste chaque
-              mois, et le rab qui s’additionne mois après mois.
+          <div className="flex items-center gap-2">
+            <p className="flex flex-1 items-center gap-2 font-semibold opacity-80">
+              <Landmark size={17} /> Compte commun
             </p>
-          ) : (
+            {releve && (
+              <button
+                type="button"
+                className="shrink-0 rounded-full bg-fond/15 px-3 py-1.5 text-[0.85rem] font-bold"
+                onClick={() => setSoldeOuvert(true)}
+              >
+                Mettre à jour
+              </button>
+            )}
+          </div>
+          {vue.solde !== null && releve ? (
             <>
-              <p className="mt-2 opacity-75">
-                {regulier.reste >= 0 ? 'de rab chaque mois' : 'manquent chaque mois : ce que vous versez ne suffit pas'}
+              <p className="nombre mt-3 text-[2.8rem] leading-none font-bold tracking-tight" style={{ fontStretch: '85%' }}>
+                {montantSigne(vue.solde)}
               </p>
-              {vue.enPlusCeMois > 0 && (
-                <p className="mt-1 opacity-75">
-                  et <span className="nombre font-semibold">{euros(vue.enPlusCeMois)}</span> versés en plus en {nomMoisCourant}
-                </p>
-              )}
-              <Jauge verse={regulier.verse} depense={regulier.depense} />
-              <p className="mt-2.5 text-[0.9rem] opacity-80">
-                <span className="nombre font-semibold">{euros(regulier.depense)}</span> de dépenses sur{' '}
-                <span className="nombre font-semibold">{euros(regulier.verse)}</span> versés chaque mois
+              <p className="mt-2 flex flex-wrap items-baseline gap-x-2 opacity-80">
+                <span>
+                  Prévu fin {nomMoisCourant} : <span className="nombre font-semibold">{montantSigne(vue.soldeFinDuMois ?? 0)}</span>
+                </span>
+                {vue.aVenir.length > 0 && (
+                  <button
+                    type="button"
+                    className="text-[0.9rem] font-semibold underline underline-offset-4"
+                    onClick={() => setVoirAVenir((v) => !v)}
+                    aria-expanded={voirAVenir}
+                  >
+                    {voirAVenir ? 'Masquer' : 'Voir le détail'}
+                  </button>
+                )}
+              </p>
+              <p className="mt-1 text-[0.82rem] opacity-60">
+                Solde saisi {releve.le === auj ? 'aujourd’hui' : `le ${jourAvecAnnee(releve.le)}`}
+                {auteurReleve ? ` par ${auteurReleve}` : ''}, tenu à jour avec les versements et prélèvements.
               </p>
             </>
+          ) : (
+            releves && (
+              <>
+                <p className="mt-3 leading-snug opacity-80">
+                  Indiquez combien il y a sur le compte aujourd’hui : l’app le tient ensuite à jour à chaque versement et
+                  chaque prélèvement, à sa date.
+                </p>
+                <button
+                  type="button"
+                  className="mt-4 rounded-full bg-fond px-4 py-2.5 text-[0.95rem] font-bold text-encre"
+                  onClick={() => setSoldeOuvert(true)}
+                >
+                  Indiquer le solde
+                </button>
+              </>
+            )
           )}
+
+          <div className="mt-5 border-t border-fond/15 pt-4">
+            {vide ? (
+              <p className="leading-snug opacity-75">
+                Notez vos abonnements et ce que vous versez sur le compte, avec leur date : vous verrez si ça suffit, ce
+                qui reste chaque mois, et le rab qui s’additionne mois après mois.
+              </p>
+            ) : (
+              <>
+                <p className="flex items-baseline justify-between gap-3">
+                  <span className="opacity-80">{regulier.reste >= 0 ? 'Rab chaque mois' : 'Il manque chaque mois'}</span>
+                  <span className="nombre text-[1.35rem] font-bold">{signe(regulier.reste)}</span>
+                </p>
+                <Jauge verse={regulier.verse} depense={regulier.depense} />
+                <p className="mt-2.5 text-[0.9rem] opacity-80">
+                  <span className="nombre font-semibold">{euros(regulier.depense)}</span> d’abonnements sur{' '}
+                  <span className="nombre font-semibold">{euros(regulier.verse)}</span> versés chaque mois
+                  {regulier.reste < 0 && ' : ce que vous versez ne suffit pas'}
+                </p>
+                {(vue.supTotalCeMois > 0 || vue.enPlusCeMois > 0) && (
+                  <p className="mt-1 text-[0.9rem] opacity-80">
+                    En {nomMoisCourant} :
+                    {vue.supTotalCeMois > 0 && (
+                      <>
+                        {' '}
+                        <span className="nombre font-semibold">{euros(vue.supTotalCeMois)}</span> de dépenses supplémentaires
+                      </>
+                    )}
+                    {vue.supTotalCeMois > 0 && vue.enPlusCeMois > 0 && ','}
+                    {vue.enPlusCeMois > 0 && (
+                      <>
+                        {' '}
+                        <span className="nombre font-semibold">{euros(vue.enPlusCeMois)}</span> versés en plus
+                      </>
+                    )}
+                  </p>
+                )}
+              </>
+            )}
+          </div>
 
           {vue.depart && (
             <div className="mt-5 flex items-center gap-3 rounded-2xl bg-fond/10 px-3.5 py-3">
@@ -132,6 +239,20 @@ export function OngletMensuel() {
             </div>
           )}
         </div>
+      )}
+
+      {lignes && voirAVenir && vue.aVenir.length > 0 && (
+        <Section titre={`D’ici fin ${nomMoisCourant}`}>
+          <Liste>
+            {vue.aVenir.map((m) => (
+              <li key={`${m.ligne.id}-${m.le}`} className="flex items-center gap-3 px-4 py-3">
+                <span className="w-16 shrink-0 text-[0.9rem] text-encre-2">{majuscule(leJour(Number(m.le.slice(8))))}</span>
+                <span className="min-w-0 flex-1 truncate">{m.ligne.titre}</span>
+                <span className={`nombre shrink-0 font-semibold ${m.montant > 0 ? 'text-ok' : ''}`}>{signe(m.montant)}</span>
+              </li>
+            ))}
+          </Liste>
+        </Section>
       )}
 
       {lignes && voirHistorique && vue.mois.length > 0 && (
@@ -179,17 +300,41 @@ export function OngletMensuel() {
             </Liste>
           </Section>
 
-          {regulier.depense > 0 && <CombienVerser lignes={lignes} mois={moisCourant} />}
+          <Section titre="Dépenses supplémentaires" apres={<Total montant={vue.supTotalCeMois} suffixe="ce mois" />}>
+            <Liste>
+              {vue.supCeMois.map((l) => (
+                <LigneListe key={l.id} ligne={l} ouvrir={() => setEdition(l)} />
+              ))}
+              {voirAnciennes &&
+                vue.supAnciennes.map((l) => <LigneListe key={l.id} ligne={l} ouvrir={() => setEdition(l)} />)}
+              <AjouterLigne onClick={() => setEdition({ sens: 'depense', frequence: 'ponctuel' })}>
+                Ajouter une dépense
+              </AjouterLigne>
+            </Liste>
+            {vue.supAnciennes.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setVoirAnciennes((v) => !v)}
+                aria-expanded={voirAnciennes}
+                className="mt-2 flex items-center gap-1.5 px-5 text-[0.9rem] font-semibold text-encre-2"
+              >
+                <ChevronDown size={17} className={voirAnciennes ? 'rotate-180' : ''} />
+                {voirAnciennes ? 'Masquer les mois précédents' : `Mois précédents (${vue.supAnciennes.length})`}
+              </button>
+            )}
+          </Section>
 
-          {vue.ponctuels.length > 0 && (
+          {vue.versementsPonctuels.length > 0 && (
             <Section titre="Versements ponctuels">
               <Liste>
-                {vue.ponctuels.map((l) => (
+                {vue.versementsPonctuels.map((l) => (
                   <LigneListe key={l.id} ligne={l} ouvrir={() => setEdition(l)} />
                 ))}
               </Liste>
             </Section>
           )}
+
+          {regulier.depense > 0 && <CombienVerser lignes={lignes} mois={moisCourant} />}
 
           {vue.arretees.length > 0 && (
             <div className="mt-6 px-3">
@@ -233,7 +378,7 @@ export function OngletMensuel() {
             />
           ) : (
             <FormulaireMensuel
-              key={edition.id ?? `nouveau-${edition.sens}`}
+              key={edition.id ?? `nouveau-${edition.sens}-${edition.frequence}`}
               ligne={edition}
               lignes={lignes ?? []}
               fini={() => setEdition(null)}
@@ -241,16 +386,69 @@ export function OngletMensuel() {
             />
           ))}
       </Sheet>
+
+      <Sheet ouvert={soldeOuvert} fermer={() => setSoldeOuvert(false)} titre="Solde du compte commun">
+        {soldeOuvert && <FormulaireSolde calcule={vue.solde} fini={() => setSoldeOuvert(false)} />}
+      </Sheet>
     </>
   )
 }
 
-function Total({ montant }: { montant: number }) {
+function Total({ montant, suffixe = '/ mois' }: { montant: number; suffixe?: string }) {
   return (
     <span className="nombre text-[0.95rem] font-semibold">
       {euros(montant)}
-      <span className="font-normal text-encre-2"> / mois</span>
+      <span className="font-normal text-encre-2"> {suffixe}</span>
     </span>
+  )
+}
+
+/** Le solde affiché par la banque : l'app repart de là. */
+function FormulaireSolde({ calcule, fini }: { calcule: number | null; fini: () => void }) {
+  const { moi } = useFoyer()
+  const toast = useToast()
+  const [texte, setTexte] = useState(calcule !== null ? String(calcule).replace('.', ',') : '')
+  const valeur = lireSolde(texte)
+
+  async function enregistrer(e: FormEvent) {
+    e.preventDefault()
+    if (valeur === null) return
+    fini()
+    const { error } = await table('compte').insert({ solde: valeur, le: aujourdhui(), cree_par: moi.cle })
+    if (error) toast(`Solde non enregistré : ${error.message}`)
+    else if (calcule !== null && Math.abs(valeur - calcule) >= 0.01)
+      toast(`Solde mis à jour : ${signe(Math.round((valeur - calcule) * 100) / 100)} par rapport au calcul.`)
+    else toast('Solde mis à jour.')
+  }
+
+  return (
+    <form onSubmit={(e) => void enregistrer(e)}>
+      <p className="mb-5 text-encre-2">
+        Le montant affiché par la banque aujourd’hui, avec ce qui est déjà passé aujourd’hui. L’app repart de là, puis
+        ajoute chaque versement et retire chaque prélèvement à sa date.
+      </p>
+      <label className="mb-2 block">
+        <span className="mb-2 block text-[0.9rem] font-semibold text-encre-2">Sur le compte aujourd’hui</span>
+        <span className="flex items-baseline gap-2 border-b-2 border-trait focus-within:border-encre">
+          <input
+            className="nombre w-full bg-transparent py-1 text-[2.6rem] font-bold tracking-tight outline-none placeholder:text-encre-3"
+            inputMode="decimal"
+            placeholder="0,00"
+            value={texte}
+            onChange={(e) => setTexte(e.target.value.replace(/[^\d.,\-−]/g, ''))}
+            autoFocus
+            required
+          />
+          <span className="text-[1.8rem] font-semibold text-encre-2">€</span>
+        </span>
+      </label>
+      {calcule !== null && (
+        <p className="mb-5 text-[0.85rem] text-encre-3">D’après l’app : {montantSigne(calcule)}. Mettez le vrai montant s’il y a eu une dépense non notée.</p>
+      )}
+      <button type="submit" className="bouton bouton-principal mt-4 w-full" disabled={valeur === null}>
+        Enregistrer le solde
+      </button>
+    </form>
   )
 }
 
@@ -284,8 +482,9 @@ function LigneListe({ ligne: l, ouvrir }: { ligne: LigneMensuelle; ouvrir: () =>
   const moisCourant = moisDe(aujourdhui())
   const prenom = l.qui ? (membre(l.qui)?.prenom ?? '?') : null
   const details: string[] = []
-  if (l.frequence === 'ponctuel') details.push(majuscule(jourAvecAnnee(l.debut)), prenom ?? 'À deux')
-  else if (l.sens === 'revenu') details.push(prenom ? `Versé par ${prenom}` : 'Versé à deux')
+  if (l.frequence === 'ponctuel') details.push(majuscule(jourAvecAnnee(l.debut)))
+  else details.push(l.jour ? `${majuscule(leJour(l.jour))} du mois` : 'Jour à préciser')
+  if (l.sens === 'revenu') details.push(prenom ? `Versé par ${prenom}` : 'Versé à deux')
   else details.push(prenom ? `Payé par ${prenom}` : 'Payé à deux')
   if (l.frequence === 'mensuel' && l.fin) {
     details.push(
@@ -296,7 +495,13 @@ function LigneListe({ ligne: l, ouvrir }: { ligne: LigneMensuelle; ouvrir: () =>
     <li>
       <button type="button" className="flex w-full items-center gap-3 px-4 py-3 text-left" onClick={ouvrir}>
         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-surface-2">
-          {l.sens === 'revenu' ? <Pastille cle={l.qui} taille={20} decoratif /> : <Repeat size={18} />}
+          {l.sens === 'revenu' ? (
+            <Pastille cle={l.qui} taille={20} decoratif />
+          ) : l.frequence === 'ponctuel' ? (
+            <Receipt size={18} />
+          ) : (
+            <Repeat size={18} />
+          )}
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[1.02rem]">{l.titre}</span>
@@ -362,6 +567,7 @@ function FormulaireMensuel({
   const [qui, setQui] = useState(ligne.qui ?? '')
   const [moisDebut, setMoisDebut] = useState(ligne.debut && ligne.frequence === 'mensuel' ? moisDe(ligne.debut) : moisCourant)
   const [date, setDate] = useState(ligne.debut && ligne.frequence === 'ponctuel' ? ligne.debut : aujourdhui())
+  const [jour, setJour] = useState(ligne.jour ? String(ligne.jour) : '')
 
   const valeur = lireMontant(montant)
   const mensuel = frequence === 'mensuel'
@@ -372,6 +578,12 @@ function FormulaireMensuel({
   const finCeMois = Boolean(ligne.fin && moisDe(ligne.fin) === moisCourant)
   const garderLePasse = existante && mensuel && valeur !== null && valeur !== Number(ligne.montant) && debutChoisi < moisCourant
   const nomMoisCourant = libelleMois(moisCourant)
+  const genre: 'abonnement' | 'supplementaire' | 'versement' = !depense ? 'versement' : mensuel ? 'abonnement' : 'supplementaire'
+
+  function choisirGenre(g: typeof genre) {
+    setSens(g === 'versement' ? 'revenu' : 'depense')
+    setFrequence(g === 'supplementaire' ? 'ponctuel' : 'mensuel')
+  }
 
   async function enregistrer(e: FormEvent) {
     e.preventDefault()
@@ -383,12 +595,18 @@ function FormulaireMensuel({
       titre: majuscule(titre.trim()),
       qui: qui || null,
       debut: mensuel ? premierJour(debutChoisi) : date || aujourdhui(),
+      jour: mensuel && jour ? Number(jour) : null,
     }
     fini()
     if (!ligne.id) {
       const { error } = await table('mensuel').insert({ ...donnees, cree_par: moi.cle })
       if (error) toast(`Non enregistré : ${error.message}`)
-      else toast(`${depense ? 'Abonnement' : 'Versement'} de ${euros(valeur)} ajouté.`)
+      else
+        toast(
+          genre === 'supplementaire'
+            ? `Dépense de ${euros(valeur)} ajoutée.`
+            : `${genre === 'abonnement' ? 'Abonnement' : 'Versement'} de ${euros(valeur)} ajouté.`,
+        )
     } else if (garderLePasse) {
       // Nouvelle ligne à partir de ce mois-ci, l'ancienne s'arrête le mois dernier avec l'ancien montant
       const { data: suite, error } = await table('mensuel')
@@ -399,7 +617,13 @@ function FormulaireMensuel({
         toast(`Non enregistré : ${error?.message ?? 'erreur inconnue'}`)
       } else {
         const { error: erreurAncienne } = await table('mensuel')
-          .update({ titre: donnees.titre, qui: donnees.qui, debut: donnees.debut, fin: premierJour(decalerMois(moisCourant, -1)) })
+          .update({
+            titre: donnees.titre,
+            qui: donnees.qui,
+            jour: donnees.jour,
+            debut: donnees.debut,
+            fin: premierJour(decalerMois(moisCourant, -1)),
+          })
           .eq('id', ligne.id)
         if (erreurAncienne) {
           await table('mensuel').delete().eq('id', (suite as { id: string }).id)
@@ -436,11 +660,12 @@ function FormulaireMensuel({
         <Groupe etiquette="Quoi ?">
           <Choix
             etiquette="Quoi ?"
-            valeur={sens}
-            changer={setSens}
+            valeur={genre}
+            changer={choisirGenre}
             options={[
-              { valeur: 'depense', libelle: 'Abonnement ou charge' },
-              { valeur: 'revenu', libelle: 'Argent versé sur le compte' },
+              { valeur: 'abonnement', libelle: 'Abonnement ou charge' },
+              { valeur: 'supplementaire', libelle: 'Dépense supplémentaire' },
+              { valeur: 'versement', libelle: 'Argent versé sur le compte' },
             ]}
           />
         </Groupe>
@@ -448,7 +673,13 @@ function FormulaireMensuel({
 
       <label className="mb-5 block">
         <span className="mb-2 block text-[0.9rem] font-semibold text-encre-2">
-          {depense ? 'Montant par mois' : mensuel ? 'Montant versé chaque mois' : 'Montant versé'}
+          {genre === 'abonnement'
+            ? 'Montant par mois'
+            : genre === 'supplementaire'
+              ? 'Montant'
+              : mensuel
+                ? 'Montant versé chaque mois'
+                : 'Montant versé'}
         </span>
         <span className="flex items-baseline gap-2 border-b-2 border-trait focus-within:border-encre">
           <input
@@ -474,7 +705,13 @@ function FormulaireMensuel({
           className="champ"
           value={titre}
           onChange={(e) => setTitre(e.target.value)}
-          placeholder={depense ? 'Ex. Netflix, assurance habitation, électricité' : 'Ex. Virement de Simon, salaire'}
+          placeholder={
+            genre === 'abonnement'
+              ? 'Ex. Netflix, assurance habitation, électricité'
+              : genre === 'supplementaire'
+                ? 'Ex. Essence, pharmacie, cadeau'
+                : 'Ex. Virement de Simon, salaire'
+          }
           maxLength={80}
           required
         />
@@ -498,9 +735,9 @@ function FormulaireMensuel({
         </>
       )}
 
-      <Groupe etiquette={depense ? 'Qui paie ?' : 'Qui le verse ?'}>
+      <Groupe etiquette={etiquetteQui(genre)}>
         <Choix
-          etiquette={depense ? 'Qui paie ?' : 'Qui le verse ?'}
+          etiquette={etiquetteQui(genre)}
           valeur={qui}
           changer={setQui}
           options={[
@@ -509,6 +746,26 @@ function FormulaireMensuel({
           ]}
         />
       </Groupe>
+
+      {mensuel && (
+        <Champ
+          etiquette={depense ? 'Prélevé chaque mois' : 'Versé chaque mois'}
+          aide={Number(jour) >= 29 ? 'Les mois plus courts, compté le dernier jour du mois.' : undefined}
+        >
+          <select className="champ" value={jour} onChange={(e) => setJour(e.target.value)} required={!existante}>
+            {!jour && (
+              <option value="" disabled={!existante}>
+                {existante ? 'Jour à préciser' : 'Choisir le jour'}
+              </option>
+            )}
+            {Array.from({ length: 31 }, (_, i) => i + 1).map((j) => (
+              <option key={j} value={String(j)}>
+                {leJour(j)}
+              </option>
+            ))}
+          </select>
+        </Champ>
+      )}
 
       {mensuel && !ligne.suite_de && (
         <Champ etiquette="Compté à partir de" aide={!existante && 'Laissez ce mois-ci si vous commencez le suivi maintenant.'}>
@@ -522,7 +779,7 @@ function FormulaireMensuel({
         </Champ>
       )}
       {!mensuel && (
-        <Champ etiquette="Date du versement">
+        <Champ etiquette={depense ? 'Date de la dépense' : 'Date du versement'}>
           <input type="date" className="champ" value={date} max={aujourdhui()} onChange={(e) => setDate(e.target.value)} />
         </Champ>
       )}
@@ -557,7 +814,11 @@ function FormulaireMensuel({
             Supprimer
           </button>
         )}
-        <button type="submit" className="bouton bouton-principal flex-1" disabled={valeur === null || !titre.trim()}>
+        <button
+          type="submit"
+          className="bouton bouton-principal flex-1"
+          disabled={valeur === null || !titre.trim() || (mensuel && !existante && !jour)}
+        >
           {existante ? 'Enregistrer' : 'Ajouter'}
         </button>
       </div>
@@ -595,6 +856,7 @@ function FicheArretee({
       titre: ligne.titre,
       montant: ligne.montant,
       qui: ligne.qui,
+      jour: ligne.jour,
       debut: premierJour(moisCourant),
       suite_de: ligne.id,
       cree_par: moi.cle,
@@ -631,4 +893,10 @@ function FicheArretee({
       <SupprimerCompletement supprimer={() => void supprimer()} />
     </div>
   )
+}
+
+function etiquetteQui(genre: 'abonnement' | 'supplementaire' | 'versement'): string {
+  if (genre === 'abonnement') return 'Qui paie ?'
+  if (genre === 'supplementaire') return 'Qui a payé ?'
+  return 'Qui le verse ?'
 }

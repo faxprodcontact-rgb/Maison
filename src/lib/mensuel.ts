@@ -138,3 +138,52 @@ export function recommandation(lignes: LigneMensuelle[], mois: string, cles: str
     resteParAn: ((totalRecommande - totalCharges) * 12) / 100,
   }
 }
+
+/** Le jour `jour` du mois 'AAAA-MM', ramené au dernier jour du mois s'il est trop court : 'AAAA-MM-JJ'. */
+export function dateDansLeMois(mois: string, jour: number): string {
+  const [annee, m] = mois.split('-').map(Number)
+  const dernier = new Date(annee, m, 0).getDate()
+  return `${mois}-${String(Math.min(Math.max(1, jour), dernier)).padStart(2, '0')}`
+}
+
+export type Mouvement = { ligne: LigneMensuelle; le: string; montant: number }
+
+/**
+ * Les mouvements sur le compte datés après `apres` et jusqu'à `jusqua` inclus (dates 'AAAA-MM-JJ'),
+ * dans l'ordre : chaque mois d'un abonnement ou d'un versement mensuel à son jour, et les lignes ponctuelles
+ * à leur date. Le montant est positif pour un versement, négatif pour une dépense.
+ * Avec `saisiApres` (l'heure où le solde a été saisi), une ligne ponctuelle datée du jour `apres` compte
+ * aussi si elle a été notée après : le plein d'essence fait l'après-midi, après la mise à jour du matin.
+ */
+export function mouvements(lignes: LigneMensuelle[], apres: string, jusqua: string, saisiApres?: string): Mouvement[] {
+  const resultat: Mouvement[] = []
+  for (const l of lignes) {
+    const montant = (l.sens === 'revenu' ? 1 : -1) * Number(l.montant)
+    if (l.frequence === 'ponctuel') {
+      const apresLeReleve =
+        l.debut > apres || (saisiApres !== undefined && l.debut === apres && Date.parse(l.cree_le) > Date.parse(saisiApres))
+      if (apresLeReleve && l.debut <= jusqua) resultat.push({ ligne: l, le: l.debut, montant })
+      continue
+    }
+    let mois = moisDe(l.debut) > moisDe(apres) ? moisDe(l.debut) : moisDe(apres)
+    for (let i = 0; mois <= moisDe(jusqua) && i < MOIS_MAX; i++, mois = decalerMois(mois, 1)) {
+      if (!compteDans(l, mois)) continue
+      const le = dateDansLeMois(mois, l.jour ?? 1)
+      if (le > apres && le <= jusqua) resultat.push({ ligne: l, le, montant })
+    }
+  }
+  return resultat.sort((a, b) => a.le.localeCompare(b.le))
+}
+
+/** Le solde du compte au jour `date` : le relevé, plus ce qui est arrivé et moins ce qui est parti depuis. */
+export function soldeAu(
+  lignes: LigneMensuelle[],
+  releve: { solde: number | string; le: string; cree_le?: string },
+  date: string,
+): number {
+  const total = mouvements(lignes, releve.le, date, releve.cree_le).reduce(
+    (s, m) => s + enCentimes(m.montant),
+    enCentimes(releve.solde),
+  )
+  return total / 100
+}
