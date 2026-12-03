@@ -69,7 +69,6 @@ function signe(montant: number): string {
 export function OngletMensuel() {
   const [edition, setEdition] = useState<Partial<LigneMensuelle> | null>(null)
   const [voirHistorique, setVoirHistorique] = useState(false)
-  const [voirArretees, setVoirArretees] = useState(false)
   const [voirAVenir, setVoirAVenir] = useState(false)
   const [voirAnciennes, setVoirAnciennes] = useState(false)
   const [soldeOuvert, setSoldeOuvert] = useState(false)
@@ -124,34 +123,28 @@ export function OngletMensuel() {
       {!lignes && !erreur && <Chargement />}
 
       {lignes && (
-        <div className="mx-3 rounded-[1.6rem] bg-encre p-5 text-fond">
+        <div className="vedette mx-3 p-5">
           <div className="flex items-center gap-2">
-            <p className="flex flex-1 items-center gap-2 font-semibold opacity-80">
-              <Landmark size={17} /> Compte commun
+            <p className="flex flex-1 items-center gap-2 font-bold opacity-85">
+              <Landmark size={18} /> Compte commun
             </p>
             {releve && (
-              <button
-                type="button"
-                className="shrink-0 rounded-full bg-fond/15 px-3 py-1.5 text-[0.85rem] font-bold"
-                onClick={() => setSoldeOuvert(true)}
-              >
+              <button type="button" className="bouton-pilule shrink-0" onClick={() => setSoldeOuvert(true)}>
                 Mettre à jour
               </button>
             )}
           </div>
           {vue.solde !== null && releve ? (
             <>
-              <p className="nombre mt-3 text-[2.8rem] leading-none font-bold tracking-tight" style={{ fontStretch: '85%' }}>
-                {montantSigne(vue.solde)}
-              </p>
-              <p className="mt-2 flex flex-wrap items-baseline gap-x-2 opacity-80">
-                <span>
-                  Prévu fin {nomMoisCourant} : <span className="nombre font-semibold">{montantSigne(vue.soldeFinDuMois ?? 0)}</span>
+              <p className={`chiffre mt-3 text-[3.1rem] ${vue.solde < 0 ? 'text-retard' : ''}`}>{montantSigne(vue.solde)}</p>
+              <p className="mt-2 flex flex-wrap items-baseline gap-x-2 font-semibold">
+                <span className="opacity-85">
+                  Prévu fin {nomMoisCourant} : <span className="nombre font-extrabold">{montantSigne(vue.soldeFinDuMois ?? 0)}</span>
                 </span>
                 {vue.aVenir.length > 0 && (
                   <button
                     type="button"
-                    className="text-[0.9rem] font-semibold underline underline-offset-4"
+                    className="text-[0.9rem] font-extrabold underline underline-offset-4"
                     onClick={() => setVoirAVenir((v) => !v)}
                     aria-expanded={voirAVenir}
                   >
@@ -159,9 +152,9 @@ export function OngletMensuel() {
                   </button>
                 )}
               </p>
-              <p className="mt-1 text-[0.82rem] opacity-60">
-                Solde saisi {releve.le === auj ? 'aujourd’hui' : `le ${jourAvecAnnee(releve.le)}`}
-                {auteurReleve ? ` par ${auteurReleve}` : ''}, tenu à jour avec les versements et prélèvements.
+              <p className="mt-1 text-[0.85rem] font-semibold opacity-65">
+                Saisi {releve.le === auj ? 'aujourd’hui' : `le ${jourAvecAnnee(releve.le)}`}
+                {auteurReleve ? ` par ${auteurReleve}` : ''}
               </p>
             </>
           ) : (
@@ -171,18 +164,14 @@ export function OngletMensuel() {
                   Indiquez combien il y a sur le compte aujourd’hui : l’app le tient ensuite à jour à chaque versement et
                   chaque prélèvement, à sa date.
                 </p>
-                <button
-                  type="button"
-                  className="mt-4 rounded-full bg-fond px-4 py-2.5 text-[0.95rem] font-bold text-encre"
-                  onClick={() => setSoldeOuvert(true)}
-                >
+                <button type="button" className="bouton-pilule mt-4" onClick={() => setSoldeOuvert(true)}>
                   Indiquer le solde
                 </button>
               </>
             )
           )}
 
-          <div className="mt-5 border-t border-fond/15 pt-4">
+          <div className="mt-5 border-t-2 border-current/15 pt-4">
             {vide ? (
               <p className="leading-snug opacity-75">
                 Notez vos abonnements et ce que vous versez sur le compte, avec leur date : vous verrez si ça suffit, ce
@@ -191,46 +180,28 @@ export function OngletMensuel() {
             ) : (
               <>
                 <p className="flex items-baseline justify-between gap-3">
-                  <span className="opacity-80">{regulier.reste >= 0 ? 'Rab chaque mois' : 'Il manque chaque mois'}</span>
-                  <span className="nombre text-[1.35rem] font-bold">{signe(regulier.reste)}</span>
+                  <span className="font-bold opacity-85">{regulier.reste >= 0 ? 'Rab chaque mois' : 'Il manque chaque mois'}</span>
+                  <span className={`chiffre text-[1.6rem] ${regulier.reste < 0 ? 'text-retard' : ''}`}>{signe(regulier.reste)}</span>
                 </p>
                 <Jauge verse={regulier.verse} depense={regulier.depense} />
-                <p className="mt-2.5 text-[0.9rem] opacity-80">
-                  <span className="nombre font-semibold">{euros(regulier.depense)}</span> d’abonnements sur{' '}
-                  <span className="nombre font-semibold">{euros(regulier.verse)}</span> versés chaque mois
-                  {regulier.reste < 0 && ' : ce que vous versez ne suffit pas'}
+                <p className="mt-2 text-[0.88rem] font-semibold opacity-75">
+                  <span className="nombre">{euros(regulier.depense)}</span> d’abonnements pour{' '}
+                  <span className="nombre">{euros(regulier.verse)}</span> versés
+                  {regulier.reste < 0 && ' : ça ne suffit pas'}
                 </p>
-                {(vue.supTotalCeMois > 0 || vue.enPlusCeMois > 0) && (
-                  <p className="mt-1 text-[0.9rem] opacity-80">
-                    En {nomMoisCourant} :
-                    {vue.supTotalCeMois > 0 && (
-                      <>
-                        {' '}
-                        <span className="nombre font-semibold">{euros(vue.supTotalCeMois)}</span> de dépenses supplémentaires
-                      </>
-                    )}
-                    {vue.supTotalCeMois > 0 && vue.enPlusCeMois > 0 && ','}
-                    {vue.enPlusCeMois > 0 && (
-                      <>
-                        {' '}
-                        <span className="nombre font-semibold">{euros(vue.enPlusCeMois)}</span> versés en plus
-                      </>
-                    )}
-                  </p>
-                )}
               </>
             )}
           </div>
 
           {vue.depart && (
-            <div className="mt-5 flex items-center gap-3 rounded-2xl bg-fond/10 px-3.5 py-3">
+            <div className="mt-5 flex items-center gap-3 rounded-[1.1rem] bg-current/10 px-3.5 py-3">
               <p className="flex-1 leading-snug">
-                <span className="block text-[0.9rem] opacity-75">Rab cumulé depuis {libelleMois(vue.depart)}</span>
-                <span className="nombre text-[1.35rem] font-bold">{signe(vue.cumul)}</span>
+                <span className="block text-[0.9rem] font-semibold opacity-80">Rab cumulé depuis {libelleMois(vue.depart)}</span>
+                <span className="chiffre text-[1.5rem]">{signe(vue.cumul)}</span>
               </p>
               <button
                 type="button"
-                className="shrink-0 rounded-full bg-fond px-3.5 py-2 text-[0.88rem] font-bold text-encre"
+                className="bouton-pilule shrink-0"
                 onClick={() => setVoirHistorique((v) => !v)}
                 aria-expanded={voirHistorique}
               >
@@ -246,9 +217,11 @@ export function OngletMensuel() {
           <Liste>
             {vue.aVenir.map((m) => (
               <li key={`${m.ligne.id}-${m.le}`} className="flex items-center gap-3 px-4 py-3">
-                <span className="w-16 shrink-0 text-[0.9rem] text-encre-2">{majuscule(leJour(Number(m.le.slice(8))))}</span>
-                <span className="min-w-0 flex-1 truncate">{m.ligne.titre}</span>
-                <span className={`nombre shrink-0 font-semibold ${m.montant > 0 ? 'text-ok' : ''}`}>{signe(m.montant)}</span>
+                <span className="chiffre grid size-11 shrink-0 place-items-center rounded-[0.9rem] bg-zone-doux text-[1.15rem]">
+                  {Number(m.le.slice(8))}
+                </span>
+                <span className="min-w-0 flex-1 truncate font-bold">{m.ligne.titre}</span>
+                <span className={`nombre shrink-0 font-extrabold ${m.montant > 0 ? 'text-ok' : ''}`}>{signe(m.montant)}</span>
               </li>
             ))}
           </Liste>
@@ -278,29 +251,12 @@ export function OngletMensuel() {
 
       {lignes && (
         <>
-          <Section titre="Abonnements et charges" apres={<Total montant={regulier.depense} />}>
-            <Liste>
-              {vue.depenses.map((l) => (
-                <LigneListe key={l.id} ligne={l} ouvrir={() => setEdition(l)} />
-              ))}
-              <AjouterLigne onClick={() => setEdition({ sens: 'depense', frequence: 'mensuel' })}>
-                Ajouter un abonnement ou une charge
-              </AjouterLigne>
-            </Liste>
-          </Section>
-
-          <Section titre="Versé chaque mois" apres={<Total montant={regulier.verse} />}>
-            <Liste>
-              {vue.versements.map((l) => (
-                <LigneListe key={l.id} ligne={l} ouvrir={() => setEdition(l)} />
-              ))}
-              <AjouterLigne onClick={() => setEdition({ sens: 'revenu', frequence: 'mensuel' })}>
-                Ajouter un versement
-              </AjouterLigne>
-            </Liste>
-          </Section>
-
-          <Section titre="Dépenses supplémentaires" apres={<Total montant={vue.supTotalCeMois} suffixe="ce mois" />}>
+          <Section
+            titre="Dépenses supplémentaires"
+            compte={vue.supCeMois.length}
+            repli={{ id: 'mensuel-supplementaires', ouvert: true }}
+            apres={<Total montant={vue.supTotalCeMois} suffixe={nomMoisCourant} />}
+          >
             <Liste>
               {vue.supCeMois.map((l) => (
                 <LigneListe key={l.id} ligne={l} ouvrir={() => setEdition(l)} />
@@ -316,7 +272,7 @@ export function OngletMensuel() {
                 type="button"
                 onClick={() => setVoirAnciennes((v) => !v)}
                 aria-expanded={voirAnciennes}
-                className="mt-2 flex items-center gap-1.5 px-5 text-[0.9rem] font-semibold text-encre-2"
+                className="mt-3 flex items-center gap-1.5 px-5 text-[0.92rem] font-bold text-encre-2"
               >
                 <ChevronDown size={17} className={voirAnciennes ? 'rotate-180' : ''} />
                 {voirAnciennes ? 'Masquer les mois précédents' : `Mois précédents (${vue.supAnciennes.length})`}
@@ -324,8 +280,44 @@ export function OngletMensuel() {
             )}
           </Section>
 
+          <Section
+            titre="Abonnements"
+            compte={vue.depenses.length}
+            repli={{ id: 'mensuel-abonnements', ouvert: false }}
+            apres={<Total montant={regulier.depense} />}
+          >
+            <Liste>
+              {vue.depenses.map((l) => (
+                <LigneListe key={l.id} ligne={l} ouvrir={() => setEdition(l)} />
+              ))}
+              <AjouterLigne onClick={() => setEdition({ sens: 'depense', frequence: 'mensuel' })}>
+                Ajouter un abonnement ou une charge
+              </AjouterLigne>
+            </Liste>
+          </Section>
+
+          <Section
+            titre="Versé chaque mois"
+            compte={vue.versements.length}
+            repli={{ id: 'mensuel-versements', ouvert: false }}
+            apres={<Total montant={regulier.verse} />}
+          >
+            <Liste>
+              {vue.versements.map((l) => (
+                <LigneListe key={l.id} ligne={l} ouvrir={() => setEdition(l)} />
+              ))}
+              <AjouterLigne onClick={() => setEdition({ sens: 'revenu', frequence: 'mensuel' })}>
+                Ajouter un versement
+              </AjouterLigne>
+            </Liste>
+          </Section>
+
           {vue.versementsPonctuels.length > 0 && (
-            <Section titre="Versements ponctuels">
+            <Section
+              titre="Versements ponctuels"
+              compte={vue.versementsPonctuels.length}
+              repli={{ id: 'mensuel-ponctuels', ouvert: false }}
+            >
               <Liste>
                 {vue.versementsPonctuels.map((l) => (
                   <LigneListe key={l.id} ligne={l} ouvrir={() => setEdition(l)} />
@@ -337,25 +329,15 @@ export function OngletMensuel() {
           {regulier.depense > 0 && <CombienVerser lignes={lignes} mois={moisCourant} />}
 
           {vue.arretees.length > 0 && (
-            <div className="mt-6 px-3">
-              <button
-                type="button"
-                onClick={() => setVoirArretees((v) => !v)}
-                aria-expanded={voirArretees}
-                className="flex items-center gap-1.5 px-2 font-semibold text-encre-2"
-              >
-                <ChevronDown size={18} className={voirArretees ? 'rotate-180' : ''} /> Arrêtés ({vue.arretees.length})
-              </button>
-              {voirArretees && (
-                <div className="mt-3 -mx-3 opacity-70">
-                  <Liste>
-                    {vue.arretees.map((l) => (
-                      <LigneListe key={l.id} ligne={l} ouvrir={() => setEdition(l)} />
-                    ))}
-                  </Liste>
-                </div>
-              )}
-            </div>
+            <Section titre="Arrêtés" compte={vue.arretees.length} repli={{ id: 'mensuel-arretes', ouvert: false }}>
+              <div className="opacity-75">
+                <Liste>
+                  {vue.arretees.map((l) => (
+                    <LigneListe key={l.id} ligne={l} ouvrir={() => setEdition(l)} />
+                  ))}
+                </Liste>
+              </div>
+            </Section>
           )}
         </>
       )}
@@ -394,11 +376,11 @@ export function OngletMensuel() {
   )
 }
 
-function Total({ montant, suffixe = '/ mois' }: { montant: number; suffixe?: string }) {
+function Total({ montant, suffixe = 'par mois' }: { montant: number; suffixe?: string }) {
   return (
-    <span className="nombre text-[0.95rem] font-semibold">
-      {euros(montant)}
-      <span className="font-normal text-encre-2"> {suffixe}</span>
+    <span className="block text-right leading-tight whitespace-nowrap">
+      <span className="nombre block text-[0.98rem] font-extrabold">{euros(montant)}</span>
+      {suffixe && <span className="block text-[0.78rem] font-semibold text-encre-2">{suffixe}</span>}
     </span>
   )
 }
@@ -428,10 +410,10 @@ function FormulaireSolde({ calcule, fini }: { calcule: number | null; fini: () =
         ajoute chaque versement et retire chaque prélèvement à sa date.
       </p>
       <label className="mb-2 block">
-        <span className="mb-2 block text-[0.9rem] font-semibold text-encre-2">Sur le compte aujourd’hui</span>
-        <span className="flex items-baseline gap-2 border-b-2 border-trait focus-within:border-encre">
+        <span className="mb-2 block text-[0.92rem] font-extrabold text-encre-2">Sur le compte aujourd’hui</span>
+        <span className="flex items-baseline gap-2 rounded-[1.1rem] bg-zone-doux px-4 py-1.5 focus-within:shadow-[inset_0_0_0_2px_var(--zone-levre)]">
           <input
-            className="nombre w-full bg-transparent py-1 text-[2.6rem] font-bold tracking-tight outline-none placeholder:text-encre-3"
+            className="chiffre w-full bg-transparent py-1 text-[2.7rem] outline-none placeholder:text-encre-3"
             inputMode="decimal"
             placeholder="0,00"
             value={texte}
@@ -439,7 +421,7 @@ function FormulaireSolde({ calcule, fini }: { calcule: number | null; fini: () =
             autoFocus
             required
           />
-          <span className="text-[1.8rem] font-semibold text-encre-2">€</span>
+          <span className="chiffre text-[1.8rem] text-encre-2">€</span>
         </span>
       </label>
       {calcule !== null && (
@@ -461,15 +443,15 @@ function Jauge({ verse, depense }: { verse: number; depense: number }) {
       ? 'Rien n’est versé pour couvrir les dépenses.'
       : `Les dépenses mensuelles utilisent ${Math.round((depense / verse) * 100)} % de ce qui est versé.`
   return (
-    <div className="mt-5 flex h-2 gap-0.5" role="img" aria-label={description}>
+    <div className="mt-4 flex h-3 gap-1" role="img" aria-label={description}>
       {verse >= depense ? (
         <>
-          {depense > 0 && <span className="h-full rounded-full bg-fond" style={{ width: `${(depense / max) * 100}%` }} />}
-          {verse > depense && <span className="h-full flex-1 rounded-full bg-fond/30" />}
+          {depense > 0 && <span className="h-full rounded-full bg-current/85" style={{ width: `${(depense / max) * 100}%` }} />}
+          {verse > depense && <span className="h-full flex-1 rounded-full bg-zone" />}
         </>
       ) : (
         <>
-          {verse > 0 && <span className="h-full rounded-full bg-fond" style={{ width: `${(verse / max) * 100}%` }} />}
+          {verse > 0 && <span className="h-full rounded-full bg-current/85" style={{ width: `${(verse / max) * 100}%` }} />}
           <span className="h-full flex-1 rounded-full bg-retard" />
         </>
       )}
@@ -494,7 +476,7 @@ function LigneListe({ ligne: l, ouvrir }: { ligne: LigneMensuelle; ouvrir: () =>
   return (
     <li>
       <button type="button" className="flex w-full items-center gap-3 px-4 py-3 text-left" onClick={ouvrir}>
-        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-surface-2">
+        <span className="grid size-11 shrink-0 place-items-center rounded-[0.9rem] bg-zone-doux">
           {l.sens === 'revenu' ? (
             <Pastille cle={l.qui} taille={20} decoratif />
           ) : l.frequence === 'ponctuel' ? (
@@ -504,7 +486,7 @@ function LigneListe({ ligne: l, ouvrir }: { ligne: LigneMensuelle; ouvrir: () =>
           )}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[1.02rem]">{l.titre}</span>
+          <span className="block truncate text-[1.02rem] font-bold">{l.titre}</span>
           {details.length > 0 && (
             <span className="mt-0.5 flex items-center gap-1.5 text-[0.85rem] text-encre-2">
               {l.sens === 'depense' && <Pastille cle={l.qui} taille={16} decoratif />}
@@ -512,7 +494,7 @@ function LigneListe({ ligne: l, ouvrir }: { ligne: LigneMensuelle; ouvrir: () =>
             </span>
           )}
         </span>
-        <span className="nombre font-semibold">{euros(Number(l.montant))}</span>
+        <span className="nombre font-extrabold">{euros(Number(l.montant))}</span>
       </button>
     </li>
   )
@@ -521,8 +503,8 @@ function LigneListe({ ligne: l, ouvrir }: { ligne: LigneMensuelle; ouvrir: () =>
 function AjouterLigne({ onClick, children }: { onClick: () => void; children: ReactNode }) {
   return (
     <li>
-      <button type="button" className="flex w-full items-center gap-3 px-4 py-3 text-left font-semibold text-encre-2" onClick={onClick}>
-        <span className="grid size-10 shrink-0 place-items-center rounded-full border-2 border-dashed border-trait">
+      <button type="button" className="flex w-full items-center gap-3 px-4 py-3 text-left font-bold text-encre-2" onClick={onClick}>
+        <span className="grid size-11 shrink-0 place-items-center rounded-[0.9rem] border-2 border-dashed border-levre">
           <Plus size={18} />
         </span>
         {children}
@@ -672,7 +654,7 @@ function FormulaireMensuel({
       )}
 
       <label className="mb-5 block">
-        <span className="mb-2 block text-[0.9rem] font-semibold text-encre-2">
+        <span className="mb-2 block text-[0.92rem] font-extrabold text-encre-2">
           {genre === 'abonnement'
             ? 'Montant par mois'
             : genre === 'supplementaire'
@@ -681,9 +663,9 @@ function FormulaireMensuel({
                 ? 'Montant versé chaque mois'
                 : 'Montant versé'}
         </span>
-        <span className="flex items-baseline gap-2 border-b-2 border-trait focus-within:border-encre">
+        <span className="flex items-baseline gap-2 rounded-[1.1rem] bg-zone-doux px-4 py-1.5 focus-within:shadow-[inset_0_0_0_2px_var(--zone-levre)]">
           <input
-            className="nombre w-full bg-transparent py-1 text-[2.6rem] font-bold tracking-tight outline-none placeholder:text-encre-3"
+            className="chiffre w-full bg-transparent py-1 text-[2.7rem] outline-none placeholder:text-encre-3"
             inputMode="decimal"
             placeholder="0,00"
             value={montant}
@@ -691,7 +673,7 @@ function FormulaireMensuel({
             autoFocus={!existante}
             required
           />
-          <span className="text-[1.8rem] font-semibold text-encre-2">€</span>
+          <span className="chiffre text-[1.8rem] text-encre-2">€</span>
         </span>
         {garderLePasse && (
           <span className="mt-1.5 block text-[0.85rem] text-encre-3">
@@ -876,7 +858,7 @@ function FicheArretee({
 
   return (
     <div>
-      <p className="nombre text-[2.2rem] font-bold tracking-tight">
+      <p className="chiffre text-[2.4rem]">
         {euros(Number(ligne.montant))}
         <span className="text-[1rem] font-semibold text-encre-2"> / mois</span>
       </p>

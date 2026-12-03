@@ -9,7 +9,7 @@ import type { Menu } from '../lib/types'
 import { useLive } from '../lib/useLive'
 import { Sheet } from './Sheet'
 import { useToast } from './Toast'
-import { Champ, Choix, Groupe } from './ui'
+import { Champ, Choix, Groupe, Liste, Section } from './ui'
 
 const JOURS_COURTS = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.']
 
@@ -22,7 +22,7 @@ function nomJour(le: string): string {
 
 export type OuvrirMenu = (choix: { le?: string; moment?: 'midi' | 'soir'; repas?: Repas; existant?: Menu }) => void
 
-/** Les repas prévus sur les 7 prochains jours */
+/** Les repas prévus sur les 7 prochains jours, dans un tiroir replié sous la liste de courses */
 export function MenuSemaine({ ouvrir }: { ouvrir: OuvrirMenu }) {
   const jour = aujourdhui()
   const fin = ajouterJours(jour, 6)
@@ -30,47 +30,53 @@ export function MenuSemaine({ ouvrir }: { ouvrir: OuvrirMenu }) {
   const { lignes } = useLive<Menu>('menus', () => table('menus').select('*').gte('le', jour).lte('le', fin).order('le'), [jour])
 
   return (
-    <section aria-labelledby="titre-menu" className="mt-10">
-      <h2 id="titre-menu" className="px-5 text-[1.35rem] font-bold tracking-tight">
-        Menu de la semaine
-      </h2>
+    <Section titre="Menu de la semaine" compte={lignes?.length} repli={{ id: 'courses-menu', ouvert: false }}>
       <p className="px-5 pb-3 text-[0.92rem] text-encre-2">Touchez un jour pour prévoir le repas.</p>
-      <ul className="liste mx-3 overflow-hidden rounded-[1.4rem] bg-surface">
-        {jours.map((j) => {
+      <Liste>
+        {jours.map((j, i) => {
           const duJour = (lignes ?? []).filter((m) => m.le === j).sort((a, b) => (a.moment === 'midi' ? -1 : 1) - (b.moment === 'midi' ? -1 : 1))
+          const date = depuisISO(j)
           return (
             <li key={j}>
               <button
                 type="button"
                 onClick={() => ouvrir(duJour.length === 1 ? { le: j, existant: duJour[0] } : { le: j })}
-                className="flex w-full items-center gap-3 px-4 py-3 text-left"
+                className="flex w-full items-center gap-3 px-3.5 py-3 text-left"
               >
-                <span className="w-24 shrink-0">
-                  <span className="block text-[0.95rem] font-semibold">{nomJour(j)}</span>
-                  <span className="block text-[0.78rem] text-encre-3">{JOURS_COURTS[depuisISO(j).getDay()]} {depuisISO(j).getDate()}</span>
+                {/* Le jour comme une petite page de calendrier ; celle d'aujourd'hui en couleur */}
+                <span
+                  className={`grid size-[3.25rem] shrink-0 place-content-center rounded-[0.9rem] text-center ${
+                    i === 0 ? 'bg-zone text-sur-zone shadow-[0_3px_0_var(--zone-levre)]' : 'bg-zone-doux text-encre'
+                  }`}
+                >
+                  <span className="text-[0.85rem] leading-none font-extrabold">{JOURS_COURTS[date.getDay()]}</span>
+                  <span className="chiffre mt-0.5 text-[1.35rem]">{date.getDate()}</span>
                 </span>
                 <span className="min-w-0 flex-1">
+                  {i < 2 && <span className="block text-[0.85rem] font-extrabold text-encre-2">{nomJour(j)}</span>}
                   {duJour.length === 0 ? (
-                    <span className="inline-flex items-center gap-1.5 text-encre-3">
-                      <Plus size={15} /> Prévoir un repas
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-encre-2">
+                      <Plus size={16} strokeWidth={2.5} /> Prévoir un repas
                     </span>
                   ) : (
                     duJour.map((m) => (
-                      <span key={m.id} className="block truncate">
-                        {duJour.length > 1 && <span className="text-[0.82rem] text-encre-3">{m.moment === 'midi' ? 'Midi ' : 'Soir '}</span>}
+                      <span key={m.id} className="block truncate text-[1.02rem]">
+                        {duJour.length > 1 && (
+                          <span className="text-[0.85rem] font-bold text-encre-2">{m.moment === 'midi' ? 'Midi ' : 'Soir '}</span>
+                        )}
                         {m.emoji && <span aria-hidden="true">{m.emoji} </span>}
-                        <span className="font-semibold">{m.titre}</span>
+                        <span className="font-bold">{m.titre}</span>
                       </span>
                     ))
                   )}
                 </span>
-                <ChevronRight size={17} className="shrink-0 text-encre-3" />
+                <ChevronRight size={18} className="shrink-0 text-encre-3" />
               </button>
             </li>
           )
         })}
-      </ul>
-    </section>
+      </Liste>
+    </Section>
   )
 }
 
@@ -195,22 +201,23 @@ function FormulaireMenu({
                 setAvecIngredients(true)
               }}
             >
-              <span aria-hidden="true">{r.emoji}</span> {r.nom}
+              <span aria-hidden="true">{r.emoji}</span>
+              {r.nom}
             </button>
           ))}
         </div>
       )}
       {repas && repas.nom === titre && (
-        <label className="mb-5 flex items-start gap-3 rounded-2xl bg-fond px-4 py-3">
+        <label className="mb-5 flex min-h-11 cursor-pointer items-start gap-3 rounded-2xl bg-zone-doux px-4 py-3">
           <input
             type="checkbox"
-            className="mt-1 size-5 accent-[var(--encre)]"
+            className="mt-0.5 size-6 shrink-0 accent-[var(--zone-levre)]"
             checked={avecIngredients}
             onChange={(e) => setAvecIngredients(e.target.checked)}
           />
           <span>
-            <span className="block font-semibold">Ajouter les ingrédients aux courses</span>
-            <span className="block text-[0.88rem] text-encre-2">{repas.ingredients.join(', ')}</span>
+            <span className="block font-bold">Ajouter les ingrédients aux courses</span>
+            <span className="mt-0.5 block text-[0.88rem] text-encre-2">{repas.ingredients.join(', ')}</span>
           </span>
         </label>
       )}

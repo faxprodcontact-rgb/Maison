@@ -1,4 +1,4 @@
-import { CheckCircle2, ChevronDown, ExternalLink, Hammer, Heart } from 'lucide-react'
+import { CheckCircle2, ExternalLink, Hammer, Heart } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
 import { euros, lireMontant } from '../lib/categories'
 import { aujourdhui, jourAvecAnnee, majuscule } from '../lib/dates'
@@ -9,7 +9,7 @@ import { useLive } from '../lib/useLive'
 import { PapiersLies } from './Papiers'
 import { Sheet } from './Sheet'
 import { useToast } from './Toast'
-import { BoutonAjouter, Champ, Chargement, Choix, Erreur, Groupe } from './ui'
+import { BoutonAjouter, Champ, Chargement, Choix, Erreur, Groupe, Section } from './ui'
 
 type Genre = Projet['genre']
 
@@ -57,7 +57,6 @@ function lienPropre(lien: string): string | null {
 /** Travaux à venir, ou envies d'achat avec leur lien */
 export function OngletProjets({ genre }: { genre: Genre }) {
   const [edition, setEdition] = useState<Partial<Projet> | null>(null)
-  const [voirFaits, setVoirFaits] = useState(false)
   const t = TEXTES[genre]
   const { lignes, setLignes, erreur, recharger } = useLive<Projet>(
     'projets',
@@ -79,14 +78,12 @@ export function OngletProjets({ genre }: { genre: Genre }) {
       {!lignes && !erreur && <Chargement />}
 
       {lignes && (
-        <div className="mx-3 rounded-[1.6rem] bg-encre p-5 text-fond">
-          <p className="flex items-center gap-2 font-semibold opacity-80">
-            {genre === 'travaux' ? <Hammer size={17} /> : <Heart size={17} />} {t.total}
+        <div className="vedette mx-3 p-5">
+          <p className="flex items-center gap-2 font-bold opacity-85">
+            {genre === 'travaux' ? <Hammer size={18} /> : <Heart size={18} />} {t.total}
           </p>
-          <p className="nombre mt-2 text-[2.8rem] leading-none font-bold tracking-tight" style={{ fontStretch: '85%' }}>
-            {euros(total)}
-          </p>
-          <p className="mt-2 opacity-75">
+          <p className="chiffre mt-3 text-[3.1rem]">{euros(total)}</p>
+          <p className="mt-1.5 font-semibold opacity-80">
             {aVenir.length === 0
               ? 'Rien pour le moment.'
               : `${aVenir.length} ${genre === 'travaux' ? 'chantier' : 'envie'}${aVenir.length > 1 ? 's' : ''}${
@@ -98,30 +95,20 @@ export function OngletProjets({ genre }: { genre: Genre }) {
 
       {lignes && aVenir.length === 0 && <p className="px-5 pt-5 text-encre-2">{t.vide}</p>}
 
-      <div className="mt-4 grid gap-3 px-3">
+      <div className="mt-5 grid gap-3.5 px-3">
         {aVenir.map((p) => (
           <CarteProjet key={p.id} projet={p} ouvrir={() => setEdition(p)} />
         ))}
       </div>
 
       {faits.length > 0 && (
-        <div className="mt-6 px-3">
-          <button
-            type="button"
-            onClick={() => setVoirFaits((v) => !v)}
-            aria-expanded={voirFaits}
-            className="flex items-center gap-1.5 px-2 font-semibold text-encre-2"
-          >
-            <ChevronDown size={18} className={voirFaits ? 'rotate-180' : ''} /> {t.faits} ({faits.length})
-          </button>
-          {voirFaits && (
-            <div className="mt-3 grid gap-3 opacity-70">
-              {faits.map((p) => (
-                <CarteProjet key={p.id} projet={p} ouvrir={() => setEdition(p)} />
-              ))}
-            </div>
-          )}
-        </div>
+        <Section titre={t.faits} compte={faits.length} repli={{ id: `projets-faits-${genre}`, ouvert: false }}>
+          <div className="grid gap-3.5 px-3 opacity-75">
+            {faits.map((p) => (
+              <CarteProjet key={p.id} projet={p} ouvrir={() => setEdition(p)} />
+            ))}
+          </div>
+        </Section>
       )}
 
       <BoutonAjouter libelle={t.ajouter} onClick={() => setEdition({ genre })} />
@@ -145,37 +132,40 @@ function CarteProjet({ projet: p, ouvrir }: { projet: Projet; ouvrir: () => void
   const d = domaine(p.lien)
   const libellePriorite = PRIORITES[p.genre][p.priorite]
   return (
-    <article className="rounded-[1.3rem] bg-surface">
+    <article className="carte">
       <button type="button" onClick={ouvrir} className="flex w-full items-start gap-3 px-4 pt-4 pb-3 text-left">
+        <span className="grid size-11 shrink-0 place-items-center rounded-[0.9rem] bg-zone-doux">
+          {p.genre === 'travaux' ? <Hammer size={20} /> : <Heart size={20} />}
+        </span>
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-2">
             {!p.fait && (
               <span
-                className={`rounded-full px-2.5 py-0.5 text-[0.75rem] font-bold ${
-                  p.priorite === 'haute' ? 'bg-encre text-fond' : 'bg-surface-2 text-encre-2'
+                className={`rounded-full px-2.5 py-0.5 text-[0.8rem] font-extrabold ${
+                  p.priorite === 'haute' ? 'bg-zone text-sur-zone' : 'bg-surface-2 text-encre-2'
                 }`}
               >
                 {libellePriorite}
               </span>
             )}
             {p.fait && (
-              <span className="inline-flex items-center gap-1 text-[0.8rem] font-semibold text-ok">
+              <span className="inline-flex items-center gap-1 text-[0.85rem] font-bold text-ok">
                 <CheckCircle2 size={14} /> {p.genre === 'travaux' ? 'Fait' : 'Acheté'}
                 {p.fait_le && ` le ${jourAvecAnnee(p.fait_le)}`}
               </span>
             )}
           </span>
-          <span className="mt-1.5 block text-[1.1rem] leading-snug font-semibold">{p.titre}</span>
+          <span className="mt-1.5 block text-[1.1rem] leading-snug font-extrabold">{p.titre}</span>
           {p.notes && <span className="mt-1 line-clamp-2 block text-[0.9rem] text-encre-2">{p.notes}</span>}
         </span>
-        <span className="nombre shrink-0 pt-6 text-[1.15rem] font-bold">{p.prix !== null ? euros(Number(p.prix)) : '—'}</span>
+        <span className="chiffre shrink-0 pt-6 text-[1.3rem]">{p.prix !== null ? euros(Number(p.prix)) : '—'}</span>
       </button>
       {d && p.lien && (
         <a
           href={p.lien}
           target="_blank"
           rel="noopener noreferrer"
-          className="mx-4 mb-4 inline-flex items-center gap-1.5 rounded-full bg-fond px-3 py-1.5 text-[0.85rem] font-semibold"
+          className="mb-4 ml-[4.5rem] inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-3 py-1.5 text-[0.88rem] font-bold shadow-[0_2px_0_var(--levre)]"
         >
           <ExternalLink size={14} /> Voir sur {d}
         </a>
@@ -249,15 +239,15 @@ function FormulaireProjet({
         <input className="champ" value={titre} onChange={(e) => setTitre(e.target.value)} placeholder={t.exemple} required autoFocus={!existant} />
       </Champ>
       <Champ etiquette={projet.genre === 'travaux' ? 'Prix estimé' : 'Prix'}>
-        <span className="flex items-baseline gap-2 border-b-2 border-trait focus-within:border-encre">
+        <span className="flex items-baseline gap-2 rounded-[1.1rem] bg-zone-doux px-4 py-1.5 focus-within:shadow-[inset_0_0_0_2px_var(--zone-levre)]">
           <input
-            className="nombre w-full bg-transparent py-1 text-[2rem] font-bold outline-none placeholder:text-encre-3"
+            className="chiffre w-full bg-transparent py-1 text-[2.1rem] outline-none placeholder:text-encre-3"
             inputMode="decimal"
             placeholder="0"
             value={prix}
             onChange={(e) => setPrix(e.target.value.replace(/[^\d.,\s]/g, ''))}
           />
-          <span className="text-[1.5rem] font-semibold text-encre-2">€</span>
+          <span className="chiffre text-[1.5rem] text-encre-2">€</span>
         </span>
       </Champ>
       <Champ etiquette={projet.genre === 'travaux' ? 'Lien (devis, idée, tuto…)' : 'Lien vers l’article'}>

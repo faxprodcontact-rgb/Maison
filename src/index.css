@@ -1,71 +1,137 @@
 @import 'tailwindcss';
 
 :root {
-  --fond: #edf1ee;
+  /* Fond lavande très pâle, encre indigo profond : les couleurs des onglets ressortent dessus */
+  --fond: #f1f2fa;
   --surface: #ffffff;
-  --surface-2: #e2e8e4;
-  --encre: #17221e;
-  --encre-2: #52625b;
-  --encre-3: #85948d;
-  --trait: #dde4df;
-  --retard: #b3372b;
-  --bientot: #17221e;
-  --ok: #2f7a4f;
-  --hauteur-nav: 4.25rem;
+  --surface-2: #e9ebf7;
+  --encre: #1c1d3a;
+  --encre-levre: #07081c;
+  --encre-2: #4f5378;
+  --encre-3: #8285ab;
+  --trait: #e3e5f2;
+  --levre: #d5d8ec;
+  --retard: #d0353f;
+  --bientot: #1c1d3a;
+  --ok: #15804a;
+  --sur-zone: #1c1d3a;
+  --vedette: #1f2145;
+  --vedette-levre: #07081c;
+  --sur-vedette: #f3f4ff;
+  --hauteur-nav: 4.6rem;
+
+  /* Une couleur par onglet : le remplissage, la lèvre (le relief dessous) et la teinte douce */
+  --soleil: #ffc94a;
+  --soleil-levre: #e0a224;
+  --soleil-doux: #fff1c9;
+  --pomme: #74d99a;
+  --pomme-levre: #43b46b;
+  --pomme-doux: #dcf6e4;
+  --lagon: #7dbdff;
+  --lagon-levre: #4f93e3;
+  --lagon-doux: #dfeeff;
+  --framboise: #ff94b2;
+  --framboise-levre: #e5698d;
+  --framboise-doux: #ffe2ea;
+  --lilas: #ad9dff;
+  --lilas-levre: #8670e8;
+  --lilas-doux: #ebe7ff;
+  --abricot: #ffad6d;
+  --abricot-levre: #e48841;
+  --abricot-doux: #ffe8d5;
+
+  --zone: var(--soleil);
+  --zone-levre: var(--soleil-levre);
+  --zone-doux: var(--soleil-doux);
+
   --evt-rdv: #1baf7a;
   --evt-sortie: #6250d6;
   --evt-famille: #e87ba4;
   --evt-sante: #008300;
   --evt-anniv: #eda100;
-  --evt-autre: #85948d;
-  --mot-doux: #fde8ef;
+  --evt-autre: #8285ab;
+  --mot-doux: #ffe2ea;
   --mot-doux-encre: #c2366f;
-  --mot-important: #fdecea;
+  --mot-important: #fde6e4;
   --mot-normal: #ffffff;
-  --piece-salon: #d9e6f6;
-  --piece-cuisine: #f7ebc4;
-  --piece-couloir: #eceeea;
-  --piece-amis: #f8dccf;
-  --piece-sdb: #d0ece9;
-  --piece-chambre: #d8eedb;
-  --piece-dressing: #e6def3;
-  --piece-autre: #e4e9e5;
+  --piece-salon: #d6e6fb;
+  --piece-cuisine: #fdebb8;
+  --piece-couloir: #eceef6;
+  --piece-amis: #fcdacb;
+  --piece-sdb: #cdeeea;
+  --piece-chambre: #d6f1dc;
+  --piece-dressing: #e7defb;
+  --piece-autre: #e6e8f3;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --fond: #121715;
-    --surface: #1b221f;
-    --surface-2: #27302c;
-    --encre: #e7ece9;
-    --encre-2: #a3b1aa;
-    --encre-3: #74837c;
-    --trait: #29322e;
-    --retard: #ef7d6f;
-    --bientot: #e7ece9;
-    --ok: #6fc191;
+    --fond: #13142a;
+    --surface: #1f2142;
+    --surface-2: #2a2d54;
+    --encre: #eef0ff;
+    --encre-levre: #a9addb;
+    --encre-2: #b3b7e0;
+    --encre-3: #8287b8;
+    --trait: #2d3057;
+    --levre: #0b0c1e;
+    --retard: #ff7f85;
+    --bientot: #eef0ff;
+    --ok: #62d596;
+    --sur-zone: #16172d;
+    --vedette: #2b2e5f;
+    --vedette-levre: #0b0c1e;
+    --sur-vedette: #f3f4ff;
+
+    --soleil: #f4bb3c;
+    --soleil-levre: #a97b17;
+    --soleil-doux: #3a3122;
+    --pomme: #5fcb87;
+    --pomme-levre: #2f8a51;
+    --pomme-doux: #1d3a2d;
+    --lagon: #6aaaf6;
+    --lagon-levre: #3a70bd;
+    --lagon-doux: #1e2f4f;
+    --framboise: #f47fa1;
+    --framboise-levre: #b44f71;
+    --framboise-doux: #42233b;
+    --lilas: #9d8cf7;
+    --lilas-levre: #6551c7;
+    --lilas-doux: #2e2959;
+    --abricot: #f69c5a;
+    --abricot-levre: #b86a2e;
+    --abricot-doux: #3f2f22;
+
     --evt-rdv: #199e70;
     --evt-sortie: #9085e9;
     --evt-famille: #d55181;
-    --evt-sante: #008300;
+    --evt-sante: #2aa02a;
     --evt-anniv: #c98500;
-    --evt-autre: #74837c;
-    --mot-doux: #3a2430;
+    --evt-autre: #8287b8;
+    --mot-doux: #42233b;
     --mot-doux-encre: #f08bb2;
-    --mot-important: #3a2321;
-    --mot-normal: #1b221f;
-    --piece-salon: #26354a;
-    --piece-cuisine: #3d3624;
-    --piece-couloir: #252c29;
-    --piece-amis: #422c25;
-    --piece-sdb: #1f3a37;
-    --piece-chambre: #22392a;
-    --piece-dressing: #332c43;
-    --piece-autre: #27302c;
+    --mot-important: #3e2328;
+    --mot-normal: #1f2142;
+    --piece-salon: #233656;
+    --piece-cuisine: #3f3622;
+    --piece-couloir: #262a4a;
+    --piece-amis: #442d27;
+    --piece-sdb: #1d3b3c;
+    --piece-chambre: #1f3a2b;
+    --piece-dressing: #342c52;
+    --piece-autre: #2a2d54;
     color-scheme: dark;
   }
 }
+
+/* L'onglet ouvert colore toute l'app (y compris les panneaux qui s'ouvrent par-dessus) */
+[data-zone='soleil'] { --zone: var(--soleil); --zone-levre: var(--soleil-levre); --zone-doux: var(--soleil-doux); }
+[data-zone='pomme'] { --zone: var(--pomme); --zone-levre: var(--pomme-levre); --zone-doux: var(--pomme-doux); }
+[data-zone='lagon'] { --zone: var(--lagon); --zone-levre: var(--lagon-levre); --zone-doux: var(--lagon-doux); }
+[data-zone='framboise'] { --zone: var(--framboise); --zone-levre: var(--framboise-levre); --zone-doux: var(--framboise-doux); }
+[data-zone='lilas'] { --zone: var(--lilas); --zone-levre: var(--lilas-levre); --zone-doux: var(--lilas-doux); }
+[data-zone='abricot'] { --zone: var(--abricot); --zone-levre: var(--abricot-levre); --zone-doux: var(--abricot-doux); }
 
 @theme inline {
   --color-fond: var(--fond);
@@ -75,11 +141,17 @@
   --color-encre-2: var(--encre-2);
   --color-encre-3: var(--encre-3);
   --color-trait: var(--trait);
+  --color-levre: var(--levre);
   --color-retard: var(--retard);
   --color-bientot: var(--bientot);
   --color-ok: var(--ok);
-  --font-sans: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-main: 'Caveat', 'Bricolage Grotesque Variable', cursive;
+  --color-zone: var(--zone);
+  --color-zone-levre: var(--zone-levre);
+  --color-zone-doux: var(--zone-doux);
+  --color-sur-zone: var(--sur-zone);
+  --font-sans: 'Nunito Variable', ui-rounded, system-ui, sans-serif;
+  --font-titre: 'Baloo 2 Variable', 'Nunito Variable', ui-rounded, system-ui, sans-serif;
+  --font-main: 'Caveat', 'Nunito Variable', cursive;
 }
 
 @layer base {
@@ -92,9 +164,16 @@
     color: var(--encre);
     font-family: var(--font-sans);
     font-size: 1rem;
+    font-weight: 500;
     line-height: 1.45;
-    font-optical-sizing: auto;
     overscroll-behavior-y: none;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-titre);
+    font-weight: 700;
+    line-height: 1.15;
   }
   button,
   input,
@@ -107,7 +186,7 @@
     cursor: pointer;
   }
   :focus-visible {
-    outline: 2.5px solid var(--encre);
+    outline: 3px solid var(--zone-levre);
     outline-offset: 2px;
   }
   .nombre {
@@ -117,11 +196,38 @@
 
 @layer components {
   .titre-page {
-    font-size: 2.6rem;
-    line-height: 0.95;
-    font-weight: 750;
-    font-stretch: 82%;
-    letter-spacing: -0.025em;
+    font-family: var(--font-titre);
+    font-size: 2.55rem;
+    line-height: 1;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+  }
+
+  /* Les gros montants et compteurs : ronds et gras, comme un score */
+  .chiffre {
+    font-family: var(--font-titre);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+    line-height: 1;
+  }
+
+  /* Tout ce qui se touche a du relief : une lèvre pleine dessous, qui s'écrase à l'appui */
+  .relief {
+    box-shadow: 0 4px 0 var(--levre);
+  }
+  .carte {
+    background: var(--surface);
+    border-radius: 1.4rem;
+    box-shadow: 0 4px 0 var(--levre);
+  }
+
+  /* Le grand panneau sombre en tête d'un onglet, façon tableau de score */
+  .vedette {
+    border-radius: 1.75rem;
+    background: var(--vedette);
+    color: var(--sur-vedette);
+    box-shadow: 0 5px 0 var(--vedette-levre);
   }
 
   .pastille {
@@ -129,30 +235,35 @@
     place-items: center;
     border-radius: 999px;
     color: #fff;
-    font-weight: 700;
+    font-weight: 800;
     line-height: 1;
     box-shadow: 0 0 0 2px var(--surface);
   }
 
+  .liste {
+    box-shadow: 0 4px 0 var(--levre);
+  }
   .liste > li + li {
-    border-top: 1px solid var(--trait);
+    border-top: 2px solid var(--fond);
   }
 
   .champ {
     width: 100%;
-    border-radius: 0.9rem;
-    border: 1.5px solid var(--trait);
-    background: var(--fond);
+    border-radius: 1rem;
+    border: 2px solid transparent;
+    background: var(--surface-2);
     padding: 0.8rem 0.95rem;
     font-size: 1rem;
+    font-weight: 600;
     outline: none;
   }
   .champ:focus {
-    border-color: var(--encre);
+    border-color: var(--zone-levre);
     background: var(--surface);
   }
   .champ::placeholder {
     color: var(--encre-3);
+    font-weight: 500;
   }
 
   .puce {
@@ -160,17 +271,23 @@
     align-items: center;
     gap: 0.45rem;
     border-radius: 999px;
-    border: 1.5px solid var(--trait);
     background: var(--surface);
-    padding: 0.5rem 0.9rem;
+    box-shadow:
+      inset 0 0 0 2px var(--trait),
+      0 3px 0 var(--levre);
+    padding: 0.5rem 0.95rem;
     font-size: 0.95rem;
-    font-weight: 550;
+    font-weight: 700;
+    transition: transform 90ms;
   }
   .puce[aria-checked='true'],
   .puce[aria-pressed='true'] {
     background: var(--encre);
-    border-color: var(--encre);
     color: var(--fond);
+    box-shadow: 0 3px 0 var(--encre-levre);
+  }
+  .puce:active {
+    transform: translateY(2px);
   }
 
   .bouton {
@@ -178,34 +295,65 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border-radius: 0.95rem;
-    padding: 0.85rem 1.1rem;
-    font-weight: 650;
-    font-size: 1rem;
+    border-radius: 1.1rem;
+    padding: 0.85rem 1.15rem;
+    font-weight: 800;
+    font-size: 1.02rem;
+    transition:
+      transform 90ms,
+      box-shadow 90ms;
   }
   .bouton:disabled {
-    opacity: 0.5;
+    opacity: 0.45;
   }
   .bouton-principal {
-    background: var(--encre);
-    color: var(--fond);
+    background: var(--zone);
+    color: var(--sur-zone);
+    box-shadow: 0 4px 0 var(--zone-levre);
   }
   .bouton-secondaire {
     background: var(--surface-2);
     color: var(--encre);
+    box-shadow: 0 4px 0 var(--levre);
+  }
+  .bouton-principal:not(:disabled):active,
+  .bouton-secondaire:not(:disabled):active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--zone-levre);
+  }
+  .bouton-secondaire:not(:disabled):active {
+    box-shadow: 0 1px 0 var(--levre);
   }
   .bouton-danger {
     color: var(--retard);
+  }
+
+  /* Petit bouton rond ou en pilule posé sur un panneau sombre ou coloré */
+  .bouton-pilule {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border-radius: 999px;
+    padding: 0.5rem 0.95rem;
+    font-size: 0.9rem;
+    font-weight: 800;
+    background: var(--zone);
+    color: var(--sur-zone);
+    box-shadow: 0 3px 0 var(--zone-levre);
+    transition: transform 90ms;
+  }
+  .bouton-pilule:active {
+    transform: translateY(2px);
   }
 
   .case {
     display: grid;
     place-items: center;
     flex-shrink: 0;
-    width: 1.7rem;
-    height: 1.7rem;
-    border-radius: 999px;
-    border: 2px solid currentColor;
+    width: 1.8rem;
+    height: 1.8rem;
+    border-radius: 0.6rem;
+    border: 2.5px solid currentColor;
     transition:
       background-color 150ms,
       transform 150ms;
@@ -216,12 +364,63 @@
   .case[data-coche='true'] svg {
     color: var(--surface);
   }
+
+  /* Curseur : une piste en creux et une grosse poignée en relief */
+  .curseur {
+    appearance: none;
+    background: transparent;
+  }
+  .curseur::-webkit-slider-runnable-track {
+    height: 0.75rem;
+    border-radius: 999px;
+    background: var(--surface-2);
+    box-shadow: inset 0 2px 0 var(--levre);
+  }
+  .curseur::-moz-range-track {
+    height: 0.75rem;
+    border-radius: 999px;
+    background: var(--surface-2);
+  }
+  .curseur::-webkit-slider-thumb {
+    appearance: none;
+    margin-top: -0.6rem;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 999px;
+    background: var(--zone);
+    box-shadow:
+      inset 0 0 0 3px var(--surface),
+      0 3px 0 var(--zone-levre);
+  }
+  .curseur::-moz-range-thumb {
+    width: 1.9rem;
+    height: 1.9rem;
+    border: 3px solid var(--surface);
+    border-radius: 999px;
+    background: var(--zone);
+    box-shadow: 0 3px 0 var(--zone-levre);
+  }
+
+  /* Compteur rond (onglets, tiroirs) */
+  .bulle {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.45rem;
+    height: 1.45rem;
+    padding: 0 0.4rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    line-height: 1;
+    background: var(--zone-doux);
+    color: var(--encre);
+  }
 }
 
 @layer components {
   .mot {
     background: var(--mot-normal);
-    box-shadow: 0 8px 22px -18px rgb(0 0 0 / 0.55);
+    box-shadow: 0 4px 0 var(--levre);
   }
   .mot[data-niveau='doux'] {
     background: var(--mot-doux);
@@ -232,8 +431,8 @@
   .mot[data-niveau='important'] {
     background: var(--mot-important);
     box-shadow:
-      inset 4px 0 0 var(--retard),
-      0 8px 22px -18px rgb(0 0 0 / 0.55);
+      inset 5px 0 0 var(--retard),
+      0 4px 0 var(--levre);
   }
   .mot[data-niveau='important'] .mot-etiquette {
     color: var(--retard);
@@ -278,7 +477,7 @@
     width: 3rem;
     height: 1.75rem;
     border-radius: 999px;
-    background: var(--surface-2);
+    background: color-mix(in srgb, var(--encre-3) 75%, transparent);
     transition: background-color 150ms;
     cursor: pointer;
   }
@@ -315,6 +514,9 @@
   .toast {
     animation: monter 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
+  .deplier {
+    animation: deplier 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
   .case:active {
     transform: scale(0.88);
   }
@@ -323,6 +525,12 @@
 @keyframes monter {
   from {
     transform: translateY(24px);
+    opacity: 0;
+  }
+}
+@keyframes deplier {
+  from {
+    transform: translateY(-6px);
     opacity: 0;
   }
 }

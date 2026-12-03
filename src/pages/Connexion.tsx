@@ -67,16 +67,16 @@ export function Connexion() {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col px-6 pt-[calc(env(safe-area-inset-top)+5rem)] pb-10">
-      <img src={`${import.meta.env.BASE_URL}icon-192.png`} alt="" className="size-16 rounded-[1.1rem]" />
+      <img src={`${import.meta.env.BASE_URL}icon-192.png`} alt="" className="size-18 rounded-[1.3rem] shadow-[0_5px_0_var(--zone-levre)]" />
       <h1 className="titre-page mt-6">Mervans</h1>
-      <p className="mt-3 text-encre-2">Courses, tâches, budget et entretien de la maison, partagés entre vous deux.</p>
+      <p className="mt-3 font-semibold text-encre-2">Courses, tâches, budget et entretien de la maison, partagés entre vous deux.</p>
 
-      <form onSubmit={valider} className="mt-10">
-        <h2 className="mb-5 text-[1.3rem] font-semibold">{inscription ? 'Créer votre compte' : 'Connexion'}</h2>
+      <form onSubmit={valider} className="carte mt-9 p-5">
+        <h2 className="mb-5 text-[1.45rem]">{inscription ? 'Créer votre compte' : 'Connexion'}</h2>
         <label className="mb-4 block">
-          <span className="mb-2 block text-[0.9rem] font-semibold text-encre-2">Email</span>
+          <span className="mb-2 block text-[0.92rem] font-extrabold text-encre-2">Email</span>
           <input
-            className="champ !bg-surface"
+            className="champ"
             type="email"
             autoComplete="email"
             inputMode="email"
@@ -86,9 +86,9 @@ export function Connexion() {
           />
         </label>
         <label className="mb-6 block">
-          <span className="mb-2 block text-[0.9rem] font-semibold text-encre-2">Mot de passe</span>
+          <span className="mb-2 block text-[0.92rem] font-extrabold text-encre-2">Mot de passe</span>
           <input
-            className="champ !bg-surface"
+            className="champ"
             type="password"
             autoComplete={inscription ? 'new-password' : 'current-password'}
             minLength={inscription ? 8 : undefined}
@@ -114,7 +114,7 @@ export function Connexion() {
       </form>
 
       {installee && (
-        <p className="mt-6 rounded-2xl bg-surface px-4 py-3 text-[0.92rem] text-encre-2">
+        <p className="mt-6 rounded-[1.2rem] bg-zone-doux px-4 py-3 text-[0.92rem] font-semibold text-encre-2">
           Sur l’écran d’accueil, Mervans garde sa propre connexion, à part de Safari ou Chrome. Connectez-vous une fois
           ici : l’app s’en souviendra ensuite.
         </p>
@@ -124,7 +124,7 @@ export function Connexion() {
         {inscription ? 'Vous avez déjà un compte ?' : 'Pas encore de compte ?'}{' '}
         <button
           type="button"
-          className="font-semibold text-encre underline underline-offset-4"
+          className="font-extrabold text-encre underline underline-offset-4"
           onClick={() => changerMode(inscription ? 'connexion' : 'inscription')}
         >
           {inscription ? 'Se connecter' : 'Créer un compte'}

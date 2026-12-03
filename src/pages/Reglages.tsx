@@ -1,7 +1,7 @@
-import { ChevronLeft } from 'lucide-react'
+import { ChevronLeft, Settings } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { ReglagesNotifications } from '../components/Notifications'
-import { Pastille } from '../components/ui'
+import { Pastille, Section, TitrePage } from '../components/ui'
 import { useFoyer } from '../lib/foyer'
 import { supabase } from '../lib/supabase'
 
@@ -10,37 +10,43 @@ export function Reglages() {
 
   return (
     <>
-      <div className="px-3 pt-[calc(env(safe-area-inset-top)+0.75rem)]">
-        <Link to="/" className="inline-flex items-center gap-1 rounded-full py-2 pr-3 pl-1 text-encre-2">
-          <ChevronLeft size={20} /> Accueil
-        </Link>
-      </div>
-      <header className="px-5 pt-3 pb-6">
-        <h1 className="titre-page">Réglages</h1>
-      </header>
+      <TitrePage
+        icone={Settings}
+        avant={
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1 rounded-full bg-surface/45 py-1.5 pr-3.5 pl-2 text-[0.92rem] font-bold active:translate-y-0.5"
+          >
+            <ChevronLeft size={19} strokeWidth={2.75} /> Accueil
+          </Link>
+        }
+      >
+        Réglages
+      </TitrePage>
 
-      <div className="mx-3 flex items-center gap-4 rounded-2xl bg-surface px-4 py-4">
-        <Pastille cle={moi.cle} taille={44} decoratif />
+      <div className="carte mx-3 flex items-center gap-4 px-4 py-4">
+        <Pastille cle={moi.cle} taille={48} decoratif />
         <div className="min-w-0 flex-1">
-          <p className="text-[1.15rem] font-semibold">{moi.prenom}</p>
-          <p className="truncate text-encre-2">{email}</p>
+          <p className="font-titre text-[1.35rem] leading-tight font-bold">{moi.prenom}</p>
+          <p className="truncate font-semibold text-encre-2">{email}</p>
         </div>
       </div>
 
       <ReglagesNotifications />
 
-      <section className="mx-3 mt-6 rounded-2xl bg-surface px-4 py-4">
-        <h2 className="text-[1.15rem] font-semibold">Installer l'app sur votre téléphone</h2>
-        <h3 className="mt-4 font-semibold">Sur iPhone</h3>
-        <p className="mt-1 text-encre-2">
-          Ouvrez l'app dans Safari, touchez le bouton Partager (le carré avec une flèche), puis « Sur l'écran
-          d'accueil ».
-        </p>
-        <h3 className="mt-4 font-semibold">Sur Android</h3>
-        <p className="mt-1 text-encre-2">Ouvrez l'app dans Chrome, touchez le menu ⋮, puis « Installer l'application ».</p>
-      </section>
+      <Section titre="Installer l'app sur votre téléphone" repli={{ id: 'reglages-installer', ouvert: false }}>
+        <div className="carte mx-3 px-4 py-4">
+          <h3 className="text-[1.1rem]">Sur iPhone</h3>
+          <p className="mt-1 text-encre-2">
+            Ouvrez l'app dans Safari, touchez le bouton Partager (le carré avec une flèche), puis « Sur l'écran
+            d'accueil ».
+          </p>
+          <h3 className="mt-4 text-[1.1rem]">Sur Android</h3>
+          <p className="mt-1 text-encre-2">Ouvrez l'app dans Chrome, touchez le menu ⋮, puis « Installer l'application ».</p>
+        </div>
+      </Section>
 
-      <div className="mx-3 mt-6">
+      <div className="mx-3 mt-7">
         <button type="button" className="bouton bouton-secondaire w-full" onClick={() => void supabase.auth.signOut()}>
           Se déconnecter
         </button>

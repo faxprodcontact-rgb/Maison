@@ -1,11 +1,12 @@
 import type { Session } from '@supabase/supabase-js'
 import { useEffect, useMemo, useState } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Navigation } from './components/Navigation'
 import { Chargement } from './components/ui'
 import { type Foyer, FoyerContext } from './lib/foyer'
 import { supabase, table } from './lib/supabase'
 import type { Membre } from './lib/types'
+import { ongletDe } from './lib/zones'
 import { useLive } from './lib/useLive'
 import { Accueil } from './pages/Accueil'
 import { Agenda } from './pages/Agenda'
@@ -34,6 +35,11 @@ export function App() {
 }
 
 function Maison({ session }: { session: Session }) {
+  const { pathname } = useLocation()
+  // La couleur de l'onglet ouvert teinte toute l'app, panneaux compris
+  useEffect(() => {
+    document.documentElement.dataset.zone = ongletDe(pathname).zone
+  }, [pathname])
   const { lignes: membres, erreur, recharger } = useLive<Membre>('membres', () =>
     table('membres').select('cle, prenom, couleur, user_id, notif_mots, notif_agenda, notif_matin, notif_taches').order('cle', { ascending: false }),
   )

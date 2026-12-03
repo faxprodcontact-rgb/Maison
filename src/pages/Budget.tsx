@@ -4,7 +4,7 @@ import { Sheet } from '../components/Sheet'
 import { useToast } from '../components/Toast'
 import { OngletMensuel } from '../components/Mensuel'
 import { OngletProjets } from '../components/Projets'
-import { BoutonAjouter, Champ, Choix, Erreur, Groupe, Liste, Pastille, Section, TitrePage, Vide } from '../components/ui'
+import { BoutonAjouter, Champ, Choix, Erreur, Groupe, Liste, Onglets, Pastille, Section, TitrePage, Vide } from '../components/ui'
 import { calculerSolde } from '../lib/budget'
 import { CATEGORIES_BUDGET, REMBOURSEMENT, categorieBudget, euros, lireMontant } from '../lib/categories'
 import { aujourdhui, debutMois, finMois, jourRelatif, majuscule, nomMois, nomMoisSeul } from '../lib/dates'
@@ -20,19 +20,17 @@ export function Budget() {
   return (
     <>
       <TitrePage>Budget</TitrePage>
-      <div className="px-5 pb-5">
-        <Choix
-          etiquette="Partie du budget"
-          valeur={onglet}
-          changer={setOnglet}
-          options={[
-            { valeur: 'depenses', libelle: 'Dépenses' },
-            { valeur: 'mensuel', libelle: 'Mensuel' },
-            { valeur: 'travaux', libelle: 'Travaux à venir' },
-            { valeur: 'envie', libelle: 'Envies' },
-          ]}
-        />
-      </div>
+      <Onglets
+        etiquette="Partie du budget"
+        valeur={onglet}
+        changer={setOnglet}
+        options={[
+          { valeur: 'depenses', libelle: 'Dépenses' },
+          { valeur: 'mensuel', libelle: 'Mensuel' },
+          { valeur: 'travaux', libelle: 'Travaux' },
+          { valeur: 'envie', libelle: 'Envies' },
+        ]}
+      />
       {onglet === 'depenses' ? (
         <OngletDepenses />
       ) : onglet === 'mensuel' ? (
@@ -115,12 +113,12 @@ function OngletDepenses() {
 
   return (
     <>
-      <div className="mx-3 rounded-[1.6rem] bg-encre p-5 text-fond">
+      <div className="vedette mx-3 p-5">
         <div className="-mx-2 -mt-2 flex items-center">
           <button type="button" className="grid size-10 place-items-center rounded-full" onClick={() => changerMois(-1)} aria-label="Mois précédent">
             <ChevronLeft size={21} />
           </button>
-          <h2 className="flex-1 text-center font-semibold opacity-85">{majuscule(nomMois(periode.annee, periode.mois))}</h2>
+          <h2 className="flex-1 text-center text-[1.1rem] font-bold">{majuscule(nomMois(periode.annee, periode.mois))}</h2>
           <button
             type="button"
             className="grid size-10 place-items-center rounded-full disabled:opacity-25"
@@ -131,29 +129,23 @@ function OngletDepenses() {
             <ChevronRight size={21} />
           </button>
         </div>
-        <p className="nombre mt-3 text-[3rem] leading-none font-bold tracking-tight" style={{ fontStretch: '85%' }}>
-          {lignes ? euros(stats.total) : '…'}
-        </p>
-        <p className="mt-2 opacity-75">dépensés en {nomMoisSeul(periode.annee, periode.mois)}</p>
+        <p className="chiffre mt-3 text-[3.1rem]">{lignes ? euros(stats.total) : '…'}</p>
+        <p className="mt-1.5 font-semibold opacity-80">dépensés en {nomMoisSeul(periode.annee, periode.mois)}</p>
         {stats.total > 0 && <RepartitionPayeurs parPersonne={stats.parPersonne} total={stats.total} />}
 
         {soldes && (
-          <div className="mt-5 flex items-center gap-3 rounded-2xl bg-fond/10 px-3.5 py-3">
+          <div className="mt-5 flex items-center gap-3 rounded-[1.1rem] bg-current/10 px-3.5 py-3">
             {montantDu === 0 ? (
-              <p className="flex-1 font-semibold">Vous êtes à l'équilibre.</p>
+              <p className="flex-1 font-bold">Vous êtes à l'équilibre.</p>
             ) : (
               <>
                 <Pastille cle={debiteur.cle} taille={26} decoratif />
-                <p className="flex-1 leading-snug font-semibold">
+                <p className="flex-1 leading-snug font-bold">
                   {debiteur.cle === moi.cle ? 'Vous devez' : `${debiteur.prenom} vous doit`}{' '}
                   <span className="nombre">{euros(montantDu)}</span>
                   {debiteur.cle === moi.cle && ` à ${creancier.prenom}`}
                 </p>
-                <button
-                  type="button"
-                  className="shrink-0 rounded-full bg-fond px-3.5 py-2 text-[0.88rem] font-bold text-encre"
-                  onClick={() => setRemboursement(true)}
-                >
+                <button type="button" className="bouton-pilule shrink-0" onClick={() => setRemboursement(true)}>
                   Rembourser
                 </button>
               </>
@@ -172,30 +164,37 @@ function OngletDepenses() {
       )}
 
       {stats.categories.length > 0 && (
-        <Section titre="Par catégorie" apres={filtre && (
-          <button type="button" className="text-[0.9rem] font-semibold underline underline-offset-4" onClick={() => setFiltre(null)}>
-            Tout afficher
-          </button>
-        )}>
-          <ul className="px-3">
+        <Section
+          titre="Par catégorie"
+          compte={stats.categories.length}
+          repli={{ id: 'budget-categories', ouvert: false }}
+          apres={
+            filtre && (
+              <button type="button" className="text-[0.9rem] font-bold underline underline-offset-4" onClick={() => setFiltre(null)}>
+                Tout afficher
+              </button>
+            )
+          }
+        >
+          <ul className="carte mx-3 px-2 py-1.5">
             {stats.categories.map(({ categorie: c, montant }) => (
               <li key={c.cle}>
                 <button
                   type="button"
-                  className={`w-full rounded-xl px-2 py-2 text-left ${filtre && filtre !== c.cle ? 'opacity-45' : ''}`}
+                  className={`w-full rounded-[1rem] px-2 py-2 text-left ${filtre && filtre !== c.cle ? 'opacity-45' : ''}`}
                   onClick={() => setFiltre((f) => (f === c.cle ? null : c.cle))}
                   aria-pressed={filtre === c.cle}
                 >
                   <span className="flex items-center gap-2.5">
-                    <span className="grid size-8 shrink-0 place-items-center rounded-full bg-surface">
-                      <c.icone size={16} />
+                    <span className="grid size-9 shrink-0 place-items-center rounded-[0.8rem] bg-zone-doux">
+                      <c.icone size={17} />
                     </span>
-                    <span className="flex-1">{c.nom}</span>
-                    <span className="nombre font-semibold">{euros(montant)}</span>
+                    <span className="flex-1 font-bold">{c.nom}</span>
+                    <span className="nombre font-extrabold">{euros(montant)}</span>
                   </span>
-                  <span className="mt-1.5 ml-[2.6rem] block h-1.5 rounded-full bg-surface-2">
+                  <span className="mt-1.5 ml-[2.85rem] block h-2.5 rounded-full bg-surface-2">
                     <span
-                      className="block h-full rounded-full bg-encre-2"
+                      className="block h-full rounded-full bg-zone shadow-[inset_0_-2px_0_var(--zone-levre)]"
                       style={{ width: `${Math.max(2, (montant / maxCategorie) * 100)}%` }}
                     />
                   </span>
@@ -216,11 +215,11 @@ function OngletDepenses() {
               return (
                 <li key={d.id}>
                   <button type="button" className="flex w-full items-center gap-3 px-4 py-3 text-left" onClick={() => setEdition(d)}>
-                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-surface-2">
-                      <c.icone size={19} />
+                    <span className="grid size-11 shrink-0 place-items-center rounded-[0.9rem] bg-zone-doux">
+                      <c.icone size={20} />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[1.02rem]">{d.libelle || c.nom}</span>
+                      <span className="block truncate text-[1.02rem] font-bold">{d.libelle || c.nom}</span>
                       <span className="mt-0.5 flex items-center gap-1.5 text-[0.85rem] text-encre-2">
                         <Pastille cle={d.paye_par} taille={16} decoratif />
                         {d.est_remboursement
@@ -230,7 +229,7 @@ function OngletDepenses() {
                             : `${payeur?.prenom} a payé, partagé`}
                       </span>
                     </span>
-                    <span className="nombre font-semibold">{euros(Number(d.montant))}</span>
+                    <span className="nombre font-extrabold">{euros(Number(d.montant))}</span>
                   </button>
                 </li>
               )
@@ -275,7 +274,7 @@ function RepartitionPayeurs({ parPersonne, total }: { parPersonne: Map<string, n
   const parts = membres.map((m) => ({ membre: m, montant: parPersonne.get(m.cle) ?? 0 }))
   return (
     <div className="mt-5">
-      <div className="flex h-2 gap-0.5" role="img" aria-label="Répartition de qui a payé">
+      <div className="flex h-3 gap-1" role="img" aria-label="Répartition de qui a payé">
         {parts
           .filter((p) => p.montant > 0)
           .map((p) => (
@@ -291,7 +290,7 @@ function RepartitionPayeurs({ parPersonne, total }: { parPersonne: Map<string, n
           <span key={p.membre.cle} className="flex items-center gap-1.5">
             <Pastille cle={p.membre.cle} taille={16} decoratif />
             <span className="opacity-80">{p.membre.prenom}</span>
-            <span className="nombre font-semibold">{euros(p.montant)}</span>
+            <span className="nombre font-extrabold">{euros(p.montant)}</span>
           </span>
         ))}
       </div>
@@ -359,10 +358,10 @@ function FormulaireDepense({
   return (
     <form onSubmit={enregistrer}>
       <label className="mb-5 block">
-        <span className="mb-2 block text-[0.9rem] font-semibold text-encre-2">Montant</span>
-        <span className="flex items-baseline gap-2 border-b-2 border-trait focus-within:border-encre">
+        <span className="mb-2 block text-[0.92rem] font-extrabold text-encre-2">Montant</span>
+        <span className="flex items-baseline gap-2 rounded-[1.1rem] bg-zone-doux px-4 py-1.5 focus-within:shadow-[inset_0_0_0_2px_var(--zone-levre)]">
           <input
-            className="nombre w-full bg-transparent py-1 text-[2.6rem] font-bold tracking-tight outline-none placeholder:text-encre-3"
+            className="chiffre w-full bg-transparent py-1 text-[2.7rem] outline-none placeholder:text-encre-3"
             inputMode="decimal"
             placeholder="0,00"
             value={montant}
@@ -370,7 +369,7 @@ function FormulaireDepense({
             autoFocus={!existante}
             required
           />
-          <span className="text-[1.8rem] font-semibold text-encre-2">€</span>
+          <span className="chiffre text-[1.8rem] text-encre-2">€</span>
         </span>
       </label>
 
@@ -489,16 +488,16 @@ function FormulaireRemboursement({
         remboursement est partiel.
       </p>
       <label className="mb-6 block">
-        <span className="mb-2 block text-[0.9rem] font-semibold text-encre-2">Montant</span>
-        <span className="flex items-baseline gap-2 border-b-2 border-trait focus-within:border-encre">
+        <span className="mb-2 block text-[0.92rem] font-extrabold text-encre-2">Montant</span>
+        <span className="flex items-baseline gap-2 rounded-[1.1rem] bg-zone-doux px-4 py-1.5 focus-within:shadow-[inset_0_0_0_2px_var(--zone-levre)]">
           <input
-            className="nombre w-full bg-transparent py-1 text-[2.6rem] font-bold tracking-tight outline-none"
+            className="chiffre w-full bg-transparent py-1 text-[2.7rem] outline-none placeholder:text-encre-3"
             inputMode="decimal"
             value={montant}
             onChange={(e) => setMontant(e.target.value.replace(/[^\d.,]/g, ''))}
             required
           />
-          <span className="text-[1.8rem] font-semibold text-encre-2">€</span>
+          <span className="chiffre text-[1.8rem] text-encre-2">€</span>
         </span>
       </label>
       <button type="submit" className="bouton bouton-principal w-full" disabled={valeur === null}>

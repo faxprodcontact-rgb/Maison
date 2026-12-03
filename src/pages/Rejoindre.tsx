@@ -43,9 +43,9 @@ export function Rejoindre({ email, rejoint }: { email: string; rejoint: () => vo
             compte à la maison.
           </p>
           <label className="mb-6 block">
-            <span className="mb-2 block text-[0.9rem] font-semibold text-encre-2">Code du foyer</span>
+            <span className="mb-2 block text-[0.92rem] font-extrabold text-encre-2">Code du foyer</span>
             <input
-              className="champ nombre !bg-surface text-[1.3rem] tracking-[0.12em] uppercase"
+              className="champ chiffre !bg-surface text-[1.5rem] tracking-[0.12em] uppercase shadow-[0_3px_0_var(--levre)]"
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder="XXXX-XXXX"
@@ -68,7 +68,7 @@ export function Rejoindre({ email, rejoint }: { email: string; rejoint: () => vo
         <p className="mt-6 text-encre-2">Les deux places du foyer sont déjà prises.</p>
       ) : (
         <div className="mt-6">
-          <p className="mb-5 text-[1.15rem] font-semibold">Qui êtes-vous ?</p>
+          <p className="mb-5 font-titre text-[1.35rem] font-bold">Qui êtes-vous ?</p>
           <div className="grid gap-3">
             {places.map((p) => (
               <button
@@ -76,7 +76,7 @@ export function Rejoindre({ email, rejoint }: { email: string; rejoint: () => vo
                 type="button"
                 disabled={envoi}
                 onClick={() => void choisir(p)}
-                className="flex items-center gap-4 rounded-2xl bg-surface px-4 py-4 text-left text-[1.2rem] font-semibold disabled:opacity-60"
+                className="carte flex items-center gap-4 px-4 py-4 text-left text-[1.2rem] font-extrabold active:translate-y-0.5 disabled:opacity-60"
               >
                 <span
                   className="pastille"

@@ -1,5 +1,5 @@
-import { CalendarClock, Check, Flag, HelpCircle, X } from 'lucide-react'
-import { type FormEvent, useState } from 'react'
+import { CalendarClock, Check, ChevronDown, Flag, HelpCircle, SlidersHorizontal, X } from 'lucide-react'
+import { type FormEvent, useId, useState } from 'react'
 import { IMPORTANCES, type Occurrence, TYPES, heureCourte, titreOccurrence, typeInfo } from '../lib/agenda'
 import { ajouterJours, aujourdhui, depuisISO, jourComplet, jourRelatif, majuscule } from '../lib/dates'
 import { useFoyer } from '../lib/foyer'
@@ -11,15 +11,16 @@ import { Champ, Choix, Groupe, Pastille } from './ui'
 
 type Appliquer = (id: string, maj: Partial<Evenement> | null) => void
 
-export function PuceType({ type, taille = 36 }: { type: TypeEvenement; taille?: number }) {
+/** La tuile carrée d'un type d'événement : sa couleur et son icône, partout pareilles */
+export function PuceType({ type, taille = 40 }: { type: TypeEvenement; taille?: number }) {
   const t = typeInfo(type)
   return (
     <span
-      className="grid shrink-0 place-items-center rounded-full text-white"
-      style={{ width: taille, height: taille, background: t.couleur }}
+      className="grid shrink-0 place-items-center text-white"
+      style={{ width: taille, height: taille, borderRadius: taille * 0.3, background: t.couleur }}
       aria-hidden="true"
     >
-      <t.icone size={taille * 0.5} strokeWidth={2.2} />
+      <t.icone size={Math.round(taille * 0.52)} strokeWidth={2.4} />
     </span>
   )
 }
@@ -35,37 +36,41 @@ export function CarteEvenement({
   avecDate?: boolean
 }) {
   const e = occurrence.evenement
-  const t = typeInfo(e.type)
   const heure = heureCourte(e.heure)
   const fin = heureCourte(e.heure_fin)
+  const quand = majuscule(
+    [
+      avecDate ? jourRelatif(occurrence.le) : null,
+      heure ? `${heure}${fin ? ` – ${fin}` : ''}` : e.type === 'anniversaire' ? 'chaque année' : 'toute la journée',
+    ]
+      .filter(Boolean)
+      .join(', '),
+  )
   const Conteneur = ouvrir ? 'button' : 'div'
   return (
     <Conteneur
       {...(ouvrir ? { type: 'button' as const, onClick: () => ouvrir(e) } : {})}
-      className="flex w-full items-center gap-3 rounded-2xl bg-surface px-3.5 py-3 text-left"
-      style={{ boxShadow: `inset 4px 0 0 ${t.couleur}` }}
+      className="carte flex w-full items-center gap-3 rounded-[1.2rem] py-3 pr-3.5 pl-3 text-left transition-transform active:translate-y-0.5 active:shadow-[0_2px_0_var(--levre)]"
     >
       <PuceType type={e.type} />
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5">
-          {e.importance === 'important' && <Flag size={14} className="shrink-0 text-retard" fill="currentColor" aria-label="Important" />}
-          <span className={`truncate text-[1.02rem] ${e.importance === 'info' ? 'text-encre-2' : 'font-semibold'}`}>
+          {e.importance === 'important' && <Flag size={15} className="shrink-0 text-retard" fill="currentColor" aria-label="Important" />}
+          <span className={`truncate text-[1.05rem] leading-snug ${e.importance === 'info' ? 'font-bold text-encre-2' : 'font-extrabold'}`}>
             {titreOccurrence(occurrence)}
           </span>
         </span>
-        <span className="mt-0.5 block text-[0.85rem] text-encre-2">
-          {majuscule(
-            [
-              avecDate ? jourRelatif(occurrence.le) : null,
-              heure ? `${heure}${fin ? ` – ${fin}` : ''}` : e.type === 'anniversaire' ? 'chaque année' : 'toute la journée',
-              e.statut === 'question' ? 'en attente de réponse' : null,
-            ]
-              .filter(Boolean)
-              .join(', '),
+        <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="text-[0.9rem] font-extrabold text-encre-2">{quand}</span>
+          {e.statut === 'question' && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-2 py-0.5 text-[0.85rem] font-bold text-encre-2">
+              <HelpCircle size={14} strokeWidth={2.5} aria-hidden="true" />
+              En attente de réponse
+            </span>
           )}
         </span>
       </span>
-      <Pastille cle={e.pour} taille={20} />
+      <Pastille cle={e.pour} taille={22} />
     </Conteneur>
   )
 }
@@ -99,6 +104,9 @@ export function useQuestions(appliquer: Appliquer, recharger: () => void) {
   }
 }
 
+// Une question attend une action : elle porte la couleur de l'onglet en bordure et en relief
+const CARTE_ACTION = 'carte p-4 shadow-[inset_0_0_0_3px_var(--zone),0_4px_0_var(--zone-levre)]'
+
 /** Les questions qui attendent quelque chose de moi */
 export function QuestionsEnAttente({
   evenements,
@@ -118,36 +126,47 @@ export function QuestionsEnAttente({
   if (pourMoi.length === 0 && refusees.length === 0) return null
 
   return (
-    <div className="grid gap-3">
+    <div className="grid gap-3.5">
       {pourMoi.map((e) => (
-        <article key={e.id} className="rounded-[1.3rem] bg-surface p-4" style={{ boxShadow: `inset 0 0 0 2px ${typeInfo(e.type).couleur}` }}>
-          <p className="flex items-center gap-2 text-[0.85rem] font-semibold text-encre-2">
-            <HelpCircle size={16} /> {membre(e.cree_par)?.prenom} vous demande
+        <article key={e.id} className={CARTE_ACTION}>
+          <p className="flex items-center gap-2 text-[0.92rem] font-extrabold text-encre-2">
+            <Pastille cle={e.cree_par} taille={22} decoratif />
+            {membre(e.cree_par)?.prenom} vous demande
           </p>
-          <p className="mt-1.5 text-[1.25rem] leading-snug font-semibold">{e.titre}</p>
-          <p className="mt-0.5 text-encre-2">
-            {majuscule(jourComplet(e.le))}
-            {e.heure && `, ${heureCourte(e.heure)}`}
-          </p>
-          <div className="mt-3 flex gap-2">
+          <div className="mt-3 flex items-center gap-3">
+            <PuceType type={e.type} taille={46} />
+            <div className="min-w-0 flex-1">
+              <p className="font-titre text-[1.3rem] leading-tight font-extrabold">{e.titre}</p>
+              <p className="mt-0.5 font-extrabold text-encre-2">
+                {majuscule(jourComplet(e.le))}
+                {e.heure && `, ${heureCourte(e.heure)}`}
+              </p>
+            </div>
+          </div>
+          <div className="mt-4 flex gap-2.5">
             <button type="button" className="bouton bouton-principal flex-1" onClick={() => void actions.accepter(e)}>
-              <Check size={18} /> Oui
+              <Check size={20} strokeWidth={3} aria-hidden="true" /> Oui
             </button>
             <button type="button" className="bouton bouton-secondaire flex-1" onClick={() => void actions.refuser(e)}>
-              <X size={18} /> Non
+              <X size={20} strokeWidth={3} aria-hidden="true" /> Non
             </button>
           </div>
         </article>
       ))}
 
       {refusees.map((e) => (
-        <article key={e.id} className="rounded-[1.3rem] bg-surface p-4">
-          <p className="flex items-center gap-2 text-[0.85rem] font-semibold text-retard">
-            <CalendarClock size={16} /> {autre.prenom} ne peut pas {jourRelatif(e.le)}
+        <article key={e.id} className={CARTE_ACTION}>
+          <p className="flex items-center gap-2 text-[0.92rem] font-extrabold text-retard">
+            <CalendarClock size={18} strokeWidth={2.5} aria-hidden="true" /> {autre.prenom} ne peut pas {jourRelatif(e.le)}
           </p>
-          <p className="mt-1.5 text-[1.15rem] font-semibold">{e.titre}</p>
-          <p className="mt-0.5 text-encre-2">Voulez-vous proposer un autre jour ?</p>
-          <div className="mt-3 flex gap-2">
+          <div className="mt-3 flex items-center gap-3">
+            <PuceType type={e.type} taille={46} />
+            <div className="min-w-0 flex-1">
+              <p className="font-titre text-[1.3rem] leading-tight font-extrabold">{e.titre}</p>
+              <p className="mt-0.5 text-[0.95rem] font-semibold text-encre-2">Voulez-vous proposer un autre jour ?</p>
+            </div>
+          </div>
+          <div className="mt-4 flex gap-2.5">
             <button type="button" className="bouton bouton-principal flex-1" onClick={() => setAutreJour(e)}>
               Choisir un autre jour
             </button>
@@ -183,9 +202,13 @@ function AutreJour({ evenement, valider }: { evenement: Evenement; valider: (le:
         if (le) valider(le)
       }}
     >
-      <p className="mb-5 text-encre-2">
-        « {evenement.titre} » : {autre.prenom} recevra de nouveau la question avec cette date.
-      </p>
+      <div className="mb-5 flex items-center gap-3 rounded-[1.2rem] bg-surface-2 p-3">
+        <PuceType type={evenement.type} />
+        <p className="min-w-0 flex-1 text-[0.95rem] font-semibold text-encre-2">
+          <span className="block font-extrabold text-encre">{evenement.titre}</span>
+          {autre.prenom} recevra de nouveau la question avec cette date.
+        </p>
+      </div>
       <Champ etiquette="Nouvelle date">
         <input type="date" className="champ" value={le} min={aujourdhui()} onChange={(e) => setLe(e.target.value)} required />
       </Champ>
@@ -227,6 +250,9 @@ export function FormulaireEvenement({
   const [question, setQuestion] = useState(evenement.statut === 'question')
   const [anneeNaissance, setAnneeNaissance] = useState(evenement.annee_naissance ? String(evenement.annee_naissance) : '')
   const [notes, setNotes] = useState(evenement.notes ?? '')
+  // Importance et notes sont repliées, sauf si l'événement en a déjà
+  const [plusOuvert, setPlusOuvert] = useState(() => Boolean(evenement.notes) || (evenement.importance ?? 'normal') !== 'normal')
+  const idPlus = useId()
   const anniversaire = type === 'anniversaire'
   const peutQuestionner = !anniversaire && (!existant || evenement.cree_par === moi.cle)
 
@@ -282,6 +308,11 @@ export function FormulaireEvenement({
     { libelle: 'Dimanche', date: prochainJour(0) },
   ]
 
+  // Ce qui est choisi dans les options, lisible même quand elles sont repliées
+  const resumeOptions = [importance !== 'normal' && IMPORTANCES.find((i) => i.cle === importance)?.nom, notes.trim() && 'notes']
+    .filter(Boolean)
+    .join(', ')
+
   return (
     <form onSubmit={enregistrer}>
       <Champ etiquette={anniversaire ? 'Anniversaire de' : 'Quoi ?'}>
@@ -296,13 +327,24 @@ export function FormulaireEvenement({
       </Champ>
 
       <Groupe etiquette="Type">
-        <div className="flex flex-wrap gap-2">
-          {TYPES.map((t) => (
-            <button key={t.cle} type="button" className="puce" aria-pressed={type === t.cle} onClick={() => setType(t.cle)}>
-              <span className="size-2.5 rounded-full" style={{ background: t.couleur }} aria-hidden="true" />
-              {t.nom}
-            </button>
-          ))}
+        <div className="grid grid-cols-3 gap-2">
+          {TYPES.map((t) => {
+            const choisi = type === t.cle
+            return (
+              <button
+                key={t.cle}
+                type="button"
+                aria-pressed={choisi}
+                onClick={() => setType(t.cle)}
+                className={`flex flex-col items-center gap-1.5 rounded-[1.1rem] px-1 pt-2.5 pb-2 text-center text-[0.85rem] leading-tight font-extrabold transition-transform active:translate-y-0.5 ${
+                  choisi ? 'bg-encre text-fond shadow-[0_3px_0_var(--encre-levre)]' : 'bg-surface-2 text-encre-2 shadow-[0_3px_0_var(--levre)]'
+                }`}
+              >
+                <PuceType type={t.cle} taille={36} />
+                {t.nom}
+              </button>
+            )
+          })}
         </div>
       </Groupe>
 
@@ -319,14 +361,14 @@ export function FormulaireEvenement({
         <input type="date" className="champ" value={le} onChange={(e) => setLe(e.target.value)} aria-label="Date" required />
         {!anniversaire && (
           <>
-            <label className="mt-3 flex items-center gap-3">
-              <input type="checkbox" className="size-5 accent-[var(--encre)]" checked={journee} onChange={(e) => setJournee(e.target.checked)} />
-              Toute la journée
+            <label className="mt-3 flex items-center gap-3 py-1 font-bold">
+              <span className="flex-1">Toute la journée</span>
+              <input type="checkbox" role="switch" className="interrupteur" checked={journee} onChange={(e) => setJournee(e.target.checked)} />
             </label>
             {!journee && (
-              <div className="mt-3 flex items-center gap-3">
+              <div className="deplier mt-3 flex items-center gap-3">
                 <input type="time" className="champ" value={heure} onChange={(e) => setHeure(e.target.value)} aria-label="Heure de début" />
-                <span className="text-encre-2">à</span>
+                <span className="font-bold text-encre-2">à</span>
                 <input type="time" className="champ" value={heureFin} onChange={(e) => setHeureFin(e.target.value)} aria-label="Heure de fin (facultatif)" />
               </div>
             )}
@@ -360,30 +402,54 @@ export function FormulaireEvenement({
         </Groupe>
       )}
 
-      <Groupe etiquette="Importance">
-        <Choix etiquette="Importance" valeur={importance} changer={setImportance} options={IMPORTANCES.map((i) => ({ valeur: i.cle, libelle: i.nom }))} />
-        <p className="mt-2 text-[0.85rem] text-encre-3">{IMPORTANCES.find((i) => i.cle === importance)?.aide}</p>
-      </Groupe>
-
       {peutQuestionner && (
-        <label className="mb-5 flex items-start gap-3 rounded-2xl bg-fond px-4 py-3">
-          <input type="checkbox" className="mt-1 size-5 accent-[var(--encre)]" checked={question} onChange={(e) => setQuestion(e.target.checked)} />
-          <span>
-            <span className="block font-semibold">Demander d'abord à {autre.prenom}</span>
-            <span className="block text-[0.88rem] text-encre-2">
+        <label className="mb-5 flex items-start gap-3 rounded-[1.2rem] bg-zone-doux px-4 py-3.5">
+          <span className="min-w-0 flex-1">
+            <span className="flex items-center gap-2 font-extrabold">
+              <HelpCircle size={18} strokeWidth={2.5} className="shrink-0" aria-hidden="true" />
+              Demander d'abord à {autre.prenom}
+            </span>
+            <span className="mt-0.5 block text-[0.88rem] font-semibold text-encre-2">
               {autre.prenom} répond oui ou non. Si c'est oui, c'est ajouté à l'agenda ; sinon vous pourrez proposer un autre jour.
             </span>
           </span>
+          <input type="checkbox" role="switch" className="interrupteur mt-0.5" checked={question} onChange={(e) => setQuestion(e.target.checked)} />
         </label>
       )}
 
-      <Champ etiquette="Notes">
-        <textarea className="champ min-h-16" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Adresse, à apporter, etc." />
-      </Champ>
+      <button
+        type="button"
+        onClick={() => setPlusOuvert((o) => !o)}
+        aria-expanded={plusOuvert}
+        aria-controls={idPlus}
+        className="mb-5 flex w-full items-center gap-3 rounded-[1.1rem] bg-surface-2 px-3 py-2.5 text-left shadow-[0_3px_0_var(--levre)] transition-transform active:translate-y-0.5"
+      >
+        <span className="grid size-10 shrink-0 place-items-center rounded-[0.9rem] bg-zone-doux text-encre" aria-hidden="true">
+          <SlidersHorizontal size={19} strokeWidth={2.4} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-extrabold">Plus d'options</span>
+          <span className="block truncate text-[0.87rem] font-semibold text-encre-2">
+            {resumeOptions ? majuscule(resumeOptions) : 'Importance, notes'}
+          </span>
+        </span>
+        <ChevronDown size={20} strokeWidth={2.75} className={`shrink-0 text-encre-2 transition-transform ${plusOuvert ? 'rotate-180' : ''}`} />
+      </button>
+
+      <div id={idPlus} hidden={!plusOuvert} className="deplier">
+        <Groupe etiquette="Importance">
+          <Choix etiquette="Importance" valeur={importance} changer={setImportance} options={IMPORTANCES.map((i) => ({ valeur: i.cle, libelle: i.nom }))} />
+          <p className="mt-2 text-[0.88rem] font-semibold text-encre-2">{IMPORTANCES.find((i) => i.cle === importance)?.aide}</p>
+        </Groupe>
+
+        <Champ etiquette="Notes">
+          <textarea className="champ min-h-16" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Adresse, à apporter, etc." />
+        </Champ>
+      </div>
 
       <div className="mt-2 flex gap-3">
         {existant && (
-          <button type="button" className="bouton bouton-danger" onClick={() => void supprimer()}>
+          <button type="button" className="bouton bouton-secondaire bouton-danger" onClick={() => void supprimer()}>
             Supprimer
           </button>
         )}

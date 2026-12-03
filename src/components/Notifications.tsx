@@ -72,8 +72,8 @@ export function ReglagesNotifications() {
   }
 
   return (
-    <section className="mx-3 mt-6 rounded-2xl bg-surface px-4 py-4">
-      <h2 className="flex items-center gap-2 text-[1.15rem] font-semibold">
+    <section className="carte mx-3 mt-6 px-4 py-4">
+      <h2 className="flex items-center gap-2 text-[1.25rem]">
         <Bell size={19} /> Notifications
       </h2>
 
@@ -114,7 +114,7 @@ export function ReglagesNotifications() {
         </>
       )}
 
-      <h3 className="mt-6 font-semibold">Ce que je veux recevoir</h3>
+      <h3 className="mt-6 text-[1.1rem]">Ce que je veux recevoir</h3>
       <ul className="mt-2 grid gap-1">
         {CHOIX.map((c) => {
           const actif = moi[c.cle] !== false
@@ -122,7 +122,7 @@ export function ReglagesNotifications() {
             <li key={c.cle}>
               <label className="flex items-start gap-3 py-2">
                 <span className="flex-1">
-                  <span className="block font-medium">{c.nom}</span>
+                  <span className="block font-bold">{c.nom}</span>
                   <span className="block text-[0.88rem] text-encre-2">{c.aide}</span>
                 </span>
                 <input
@@ -167,15 +167,17 @@ export function BandeauNotifications() {
   }
 
   return (
-    <div className="mx-3 mt-5 flex items-center gap-3 rounded-2xl bg-surface px-4 py-3">
-      <BellRing size={22} className="shrink-0" />
+    <div className="carte mx-3 mt-6 flex items-center gap-3 px-3.5 py-3">
+      <span className="grid size-11 shrink-0 place-items-center rounded-[0.9rem] bg-zone-doux">
+        <BellRing size={21} />
+      </span>
       <p className="flex-1 text-[0.95rem] leading-snug">
-        <span className="font-semibold">Recevez les petits mots sur votre téléphone.</span>
+        <span className="font-bold">Recevez les petits mots sur votre téléphone.</span>
       </p>
       {etat === 'inactif' ? (
         <button
           type="button"
-          className="shrink-0 rounded-full bg-encre px-3.5 py-2 text-[0.88rem] font-bold text-fond"
+          className="bouton-pilule shrink-0"
           onClick={() =>
             void activerNotifications(moi.cle)
               .then(() => toast('Notifications activées sur ce téléphone.'))
@@ -186,7 +188,7 @@ export function BandeauNotifications() {
           Activer
         </button>
       ) : (
-        <Link to="/reglages" className="shrink-0 rounded-full bg-encre px-3.5 py-2 text-[0.88rem] font-bold text-fond">
+        <Link to="/reglages" className="bouton-pilule shrink-0">
           Comment ?
         </Link>
       )}

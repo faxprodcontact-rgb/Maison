@@ -57,14 +57,25 @@ export function PlanMaison({
           >
             <polygon points={f.points} fill={p.couleur} stroke="var(--surface)" strokeWidth="7" strokeLinejoin="round" />
             <g transform={`translate(${x} ${y})`} aria-hidden="true">
-              <p.icone x={-9} y={-24} width={18} height={18} color="var(--encre)" strokeWidth={2} />
-              <text y="8" textAnchor="middle" fontSize={nom.length > 10 ? 11.5 : 13} fontWeight="650" fill="var(--encre)">
+              <p.icone x={-10} y={-26} width={20} height={20} color="var(--encre)" strokeWidth={2.25} />
+              <text y="9" textAnchor="middle" fontSize={nom.length > 10 ? 11.5 : 13.5} fontWeight="750" fill="var(--encre)">
                 {nom}
               </text>
+              {/* Le nombre de choses à faire : une pastille dans la couleur de l'onglet, avec sa lèvre */}
               {n > 0 && (
-                <g transform="translate(17 -22)">
-                  <circle r="10" fill="var(--encre)" />
-                  <text y="4" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--fond)">
+                <g transform="translate(21 -24)">
+                  <circle r="13.5" fill="var(--surface)" />
+                  <circle cy="2.5" r="13.5" fill="var(--surface)" />
+                  <circle cy="2.5" r="11.5" fill="var(--zone-levre)" />
+                  <circle r="11.5" fill="var(--zone)" />
+                  <text
+                    y="4.5"
+                    textAnchor="middle"
+                    fontSize="13"
+                    fontWeight="800"
+                    fill="var(--sur-zone)"
+                    style={{ fontFamily: 'var(--font-titre)' }}
+                  >
                     {n}
                   </text>
                 </g>

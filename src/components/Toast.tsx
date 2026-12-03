@@ -26,19 +26,19 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div
         className="pointer-events-none fixed inset-x-0 z-50 flex justify-center px-4"
-        style={{ bottom: 'calc(var(--hauteur-nav) + env(safe-area-inset-bottom) + 5.5rem)' }}
+        style={{ bottom: 'calc(var(--hauteur-nav) + env(safe-area-inset-bottom) + 6.4rem)' }}
         aria-live="polite"
       >
         {message && (
           <div
             key={message.id}
-            className="toast pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-2xl bg-encre px-4 py-3 text-fond shadow-lg"
+            className="toast pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-[1.2rem] bg-encre px-4 py-3 text-fond shadow-[0_4px_0_var(--encre-levre),0_14px_28px_-14px_rgb(20_20_60/0.6)]"
           >
-            <span className="flex-1 text-[0.95rem]">{message.texte}</span>
+            <span className="flex-1 text-[0.95rem] font-bold">{message.texte}</span>
             {message.action && (
               <button
                 type="button"
-                className="rounded-lg px-2 py-1 font-semibold underline underline-offset-4"
+                className="bouton-pilule"
                 onClick={() => {
                   message.action?.faire()
                   setMessage(null)

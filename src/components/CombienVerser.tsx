@@ -31,9 +31,9 @@ export function CombienVerser({ lignes, mois }: { lignes: LigneMensuelle[]; mois
   const verseAujourdhui = reco.parts.some((p) => p.actuel > 0)
 
   return (
-    <Section titre="Combien mettre sur le compte ?">
-      <div className="mx-3 rounded-[1.3rem] bg-surface p-4">
-        <p className="text-[0.9rem] leading-snug text-encre-2">
+    <Section titre="Combien verser ?" repli={{ id: 'mensuel-combien', ouvert: false }}>
+      <div className="carte mx-3 p-4">
+        <p className="text-[0.92rem] leading-snug text-encre-2">
           Chacun couvre ses abonnements et la moitié de ceux payés à deux.
         </p>
 
@@ -45,7 +45,7 @@ export function CombienVerser({ lignes, mois }: { lignes: LigneMensuelle[]; mois
               <li key={p.cle} className="flex items-center gap-3">
                 <Pastille cle={p.cle} taille={32} decoratif />
                 <span className="min-w-0 flex-1">
-                  <span className="block font-semibold">{m?.prenom}</span>
+                  <span className="block font-extrabold">{m?.prenom}</span>
                   {verseAujourdhui && (
                     <span className="block text-[0.85rem] text-encre-2">
                       Aujourd’hui <span className="nombre">{euros(p.actuel)}</span>
@@ -59,8 +59,8 @@ export function CombienVerser({ lignes, mois }: { lignes: LigneMensuelle[]; mois
                   )}
                 </span>
                 <span className="shrink-0 text-right">
-                  <span className="nombre block text-[1.5rem] leading-none font-bold tracking-tight">{euros(p.recommande, true)}</span>
-                  <span className="text-[0.8rem] text-encre-2">par mois</span>
+                  <span className="chiffre block text-[1.7rem]">{euros(p.recommande, true)}</span>
+                  <span className="text-[0.85rem] font-semibold text-encre-2">par mois</span>
                 </span>
               </li>
             )
@@ -69,10 +69,10 @@ export function CombienVerser({ lignes, mois }: { lignes: LigneMensuelle[]; mois
 
         <div className="mt-6">
           <div className="flex items-baseline justify-between gap-3">
-            <label htmlFor="marge-mensuelle" className="font-semibold">
+            <label htmlFor="marge-mensuelle" className="font-extrabold">
               Marge
             </label>
-            <span className="nombre font-semibold">
+            <span className="nombre text-[0.92rem] font-bold text-encre-2">
               {marge === 0 ? 'Juste assez' : `+${euros(marge, true)} par mois, ${euros(marge / Math.max(1, membres.length), true)} chacun`}
             </span>
           </div>
@@ -85,7 +85,7 @@ export function CombienVerser({ lignes, mois }: { lignes: LigneMensuelle[]; mois
             value={Math.min(marge, max)}
             onChange={(e) => setMarge(Number(e.target.value))}
             aria-valuetext={marge === 0 ? 'Juste assez, sans marge' : `${marge} euros de marge par mois`}
-            className="mt-2 h-8 w-full cursor-pointer accent-encre"
+            className="curseur mt-2 h-8 w-full cursor-pointer"
           />
           <div className="flex justify-between gap-2 text-[0.82rem]">
             {reperes.map((r) => (
@@ -94,7 +94,7 @@ export function CombienVerser({ lignes, mois }: { lignes: LigneMensuelle[]; mois
                 type="button"
                 onClick={() => setMarge(r.valeur)}
                 aria-pressed={marge === r.valeur}
-                className={`rounded-full px-1.5 py-1 font-semibold ${marge === r.valeur ? 'text-encre' : 'text-encre-3'}`}
+                className={`rounded-full px-2.5 py-1 font-bold ${marge === r.valeur ? 'bg-zone-doux text-encre' : 'text-encre-3'}`}
               >
                 {r.libelle}
               </button>
@@ -102,17 +102,17 @@ export function CombienVerser({ lignes, mois }: { lignes: LigneMensuelle[]; mois
           </div>
         </div>
 
-        <div className="mt-4 flex items-center gap-3 rounded-2xl bg-fond px-4 py-3">
+        <div className="mt-4 flex items-center gap-3 rounded-[1.1rem] bg-zone-doux px-4 py-3">
           <span className="flex-1 leading-snug">
-            <span className="block font-semibold">Mis de côté en un an</span>
+            <span className="block font-extrabold">Mis de côté en un an</span>
             <span className="block text-[0.85rem] text-encre-2">
               <span className="nombre">{euros(reco.totalRecommande, true)}</span> versés pour{' '}
               <span className="nombre">{euros(reco.totalCharges)}</span> d’abonnements chaque mois
             </span>
           </span>
-          <span className="nombre shrink-0 text-[1.45rem] font-bold text-ok">+{euros(reco.resteParAn, true)}</span>
+          <span className="chiffre shrink-0 text-[1.6rem] text-ok">+{euros(reco.resteParAn, true)}</span>
         </div>
-        <p className="mt-2 text-[0.8rem] text-encre-3">Montants arrondis à l’euro supérieur.</p>
+        <p className="mt-2 text-[0.85rem] text-encre-3">Montants arrondis à l’euro supérieur.</p>
       </div>
     </Section>
   )

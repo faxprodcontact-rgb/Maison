@@ -1,4 +1,4 @@
-import { AlertCircle, CheckCheck, Heart, ImagePlus, MessageCircle, Send, SmilePlus, X } from 'lucide-react'
+import { AlertCircle, CheckCheck, ChevronDown, Heart, ImagePlus, MessageCircle, Send, SmilePlus, X } from 'lucide-react'
 import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { ajouterJours, aujourdhui, jourRelatif, versISO } from '../lib/dates'
 import { envoyerFichier, supprimerFichier, useUrlSignee } from '../lib/fichiers'
@@ -7,7 +7,7 @@ import { table } from '../lib/supabase'
 import type { Importance, Message } from '../lib/types'
 import { useLive } from '../lib/useLive'
 import { useToast } from './Toast'
-import { Pastille } from './ui'
+import { Pastille, useTiroir } from './ui'
 
 const NIVEAUX: { cle: Importance; nom: string; icone: typeof Heart }[] = [
   { cle: 'doux', nom: 'Mot doux', icone: Heart },
@@ -35,12 +35,18 @@ export function Messages() {
   const [apercu, setApercu] = useState<string | null>(null)
   const [envoi, setEnvoi] = useState(false)
   const choixPhoto = useRef<HTMLInputElement>(null)
+  const [voirAnciens, basculerAnciens] = useTiroir('mots-anciens', false)
   const depuis = ajouterJours(aujourdhui(), -7)
 
   const { lignes, setLignes, recharger } = useLive<Message>('messages', () =>
     table('messages').select('*').gte('cree_le', depuis).order('cree_le', { ascending: false }).limit(40),
   )
 
+  // Les trois derniers mots restent sous les yeux, les autres se déplient
+  const recents = (lignes ?? []).slice(0, 3)
+  const anciens = (lignes ?? []).slice(3)
+  // Le type de mot ne s'affiche qu'une fois qu'on écrit
+  const redaction = texte.trim().length > 0 || photo !== null
   // Les mots de l'autre sont marqués « vus » dès qu'ils s'affichent
   const nonLus = useMemo(() => (lignes ?? []).filter((m) => m.de !== moi.cle && !m.lu_le).map((m) => m.id), [lignes, moi.cle])
   useEffect(() => {
@@ -121,55 +127,24 @@ export function Messages() {
 
   return (
     <section aria-labelledby="titre-mots" className="px-3">
-      <h2 id="titre-mots" className="px-2 pb-3 font-[family-name:var(--font-main)] text-[2rem] leading-none font-bold">
+      <h2 id="titre-mots" className="px-2 pb-3 font-[family-name:var(--font-main)] text-[2.2rem] leading-none font-bold">
         Petits mots
       </h2>
 
-      <form onSubmit={envoyer} className="rounded-[1.4rem] bg-surface p-3 shadow-[0_8px_24px_-18px_rgb(0_0_0/0.5)]">
+      <form onSubmit={envoyer} className="carte p-3">
         <label className="sr-only" htmlFor="mot">
           Message pour {autre.prenom}
         </label>
-        <textarea
-          id="mot"
-          value={texte}
-          onChange={(e) => setTexte(e.target.value)}
-          rows={2}
-          maxLength={500}
-          placeholder={`Un mot pour ${autre.prenom}…`}
-          className="w-full resize-none bg-transparent px-2 pt-1 font-[family-name:var(--font-main)] text-[1.55rem] leading-tight outline-none placeholder:text-encre-3"
-        />
-        {apercu && (
-          <div className="relative mx-2 mb-2 inline-block">
-            <img src={apercu} alt="Photo à envoyer" className="max-h-36 rounded-xl" />
-            <button
-              type="button"
-              onClick={() => setPhoto(null)}
-              className="absolute -top-2 -right-2 grid size-7 place-items-center rounded-full bg-encre text-fond"
-              aria-label="Retirer la photo"
-            >
-              <X size={15} />
-            </button>
-          </div>
-        )}
-        <div className="flex items-center gap-1">
-          <div role="radiogroup" aria-label="Type de message" className="flex flex-1 flex-wrap gap-1">
-            {NIVEAUX.map((n) => (
-              <button
-                key={n.cle}
-                type="button"
-                role="radio"
-                aria-checked={importance === n.cle}
-                onClick={() => setImportance(n.cle)}
-                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[0.82rem] font-semibold transition-colors ${
-                  importance === n.cle ? 'niveau-actif' : 'text-encre-2'
-                }`}
-                data-niveau={n.cle}
-              >
-                <n.icone size={15} fill={n.cle === 'doux' && importance === 'doux' ? 'currentColor' : 'none'} />
-                {n.nom}
-              </button>
-            ))}
-          </div>
+        <div className="flex items-start gap-1">
+          <textarea
+            id="mot"
+            value={texte}
+            onChange={(e) => setTexte(e.target.value)}
+            rows={redaction ? 2 : 1}
+            maxLength={500}
+            placeholder={`Un mot pour ${autre.prenom}…`}
+            className="min-w-0 flex-1 resize-none bg-transparent px-2 pt-1.5 font-[family-name:var(--font-main)] text-[1.6rem] leading-tight outline-none placeholder:text-encre-3"
+          />
           <input
             ref={choixPhoto}
             type="file"
@@ -183,20 +158,53 @@ export function Messages() {
           <button
             type="button"
             onClick={() => choixPhoto.current?.click()}
-            className="grid size-11 shrink-0 place-items-center rounded-full text-encre-2"
+            className="grid size-11 shrink-0 place-items-center rounded-[0.9rem] text-encre-2 active:bg-surface-2"
             aria-label="Joindre une photo"
           >
-            <ImagePlus size={21} />
+            <ImagePlus size={22} />
           </button>
           <button
             type="submit"
             disabled={(!texte.trim() && !photo) || envoi}
             aria-label={`Envoyer à ${autre.prenom}`}
-            className="grid size-11 shrink-0 place-items-center rounded-full bg-encre text-fond transition-opacity disabled:opacity-30"
+            className="grid size-11 shrink-0 place-items-center rounded-[0.9rem] bg-zone text-sur-zone shadow-[0_3px_0_var(--zone-levre)] transition active:translate-y-0.5 disabled:opacity-35"
           >
-            <Send size={19} />
+            <Send size={20} strokeWidth={2.5} />
           </button>
         </div>
+        {apercu && (
+          <div className="relative mx-2 mb-2 inline-block">
+            <img src={apercu} alt="Photo à envoyer" className="max-h-36 rounded-xl" />
+            <button
+              type="button"
+              onClick={() => setPhoto(null)}
+              className="absolute -top-2 -right-2 grid size-7 place-items-center rounded-full bg-encre text-fond"
+              aria-label="Retirer la photo"
+            >
+              <X size={15} />
+            </button>
+          </div>
+        )}
+        {redaction && (
+          <div role="radiogroup" aria-label="Type de message" className="deplier mt-1 flex flex-wrap gap-1.5 px-1">
+            {NIVEAUX.map((n) => (
+              <button
+                key={n.cle}
+                type="button"
+                role="radio"
+                aria-checked={importance === n.cle}
+                onClick={() => setImportance(n.cle)}
+                className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[0.88rem] font-bold transition-colors ${
+                  importance === n.cle ? 'niveau-actif' : 'bg-surface-2 text-encre-2'
+                }`}
+                data-niveau={n.cle}
+              >
+                <n.icone size={15} fill={n.cle === 'doux' && importance === 'doux' ? 'currentColor' : 'none'} />
+                {n.nom}
+              </button>
+            ))}
+          </div>
+        )}
       </form>
 
       {lignes && lignes.length === 0 && (
@@ -207,10 +215,23 @@ export function Messages() {
       )}
 
       <ul className="mt-4 grid gap-3">
-        {(lignes ?? []).map((m) => (
+        {recents.map((m) => (
           <Mot key={m.id} message={m} deMoi={m.de === moi.cle} effacer={effacer} reagir={reagir} />
         ))}
+        {voirAnciens &&
+          anciens.map((m) => <Mot key={m.id} message={m} deMoi={m.de === moi.cle} effacer={effacer} reagir={reagir} />)}
       </ul>
+      {anciens.length > 0 && (
+        <button
+          type="button"
+          onClick={basculerAnciens}
+          aria-expanded={voirAnciens}
+          className="mx-auto mt-4 flex items-center gap-1.5 rounded-full bg-surface px-4 py-2 text-[0.92rem] font-bold text-encre-2 shadow-[0_3px_0_var(--levre)] active:translate-y-0.5"
+        >
+          <ChevronDown size={18} strokeWidth={2.75} className={`transition-transform ${voirAnciens ? 'rotate-180' : ''}`} />
+          {voirAnciens ? 'Masquer les mots plus anciens' : `Mots plus anciens (${anciens.length})`}
+        </button>
+      )}
     </section>
   )
 }
@@ -235,12 +256,12 @@ function Mot({
   return (
     <li className={`flex ${deMoi ? 'justify-end pl-8' : 'justify-start pr-8'}`}>
       <article className="mot relative w-full rounded-[1.3rem] px-4 pt-3 pb-3" data-niveau={m.importance}>
-        <header className="flex items-center gap-2 text-[0.82rem] text-encre-2">
-          <Pastille cle={m.de} taille={18} decoratif />
-          <span className="font-semibold text-encre">{deMoi ? 'Vous' : auteur?.prenom}</span>
+        <header className="flex items-center gap-2 text-[0.85rem] text-encre-2">
+          <Pastille cle={m.de} taille={20} decoratif />
+          <span className="font-extrabold text-encre">{deMoi ? 'Vous' : auteur?.prenom}</span>
           <span>{quand(m.cree_le)}</span>
           {m.importance !== 'normal' && (
-            <span className="mot-etiquette ml-auto inline-flex items-center gap-1 font-semibold">
+            <span className="mot-etiquette ml-auto inline-flex items-center gap-1 font-bold">
               <niveau.icone size={13} fill={m.importance === 'doux' ? 'currentColor' : 'none'} />
               {niveau.nom}
             </span>
@@ -260,9 +281,9 @@ function Mot({
             {m.texte}
           </p>
         )}
-        <footer className="mt-1 flex items-center gap-2 text-[0.78rem] text-encre-3">
+        <footer className="mt-1 flex items-center gap-2 text-[0.82rem] font-semibold text-encre-3">
           {m.reaction && (
-            <span className="rounded-full bg-surface px-2 py-0.5 text-[1rem] shadow-sm" aria-label={`Réaction : ${m.reaction}`}>
+            <span className="rounded-full bg-surface px-2 py-0.5 text-[1rem] shadow-[0_2px_0_var(--levre)]" aria-label={`Réaction : ${m.reaction}`}>
               {m.reaction}
             </span>
           )}
@@ -305,7 +326,7 @@ function Mot({
                   setChoisir(false)
                 }}
                 aria-pressed={m.reaction === r}
-                className={`grid size-10 place-items-center rounded-full text-[1.3rem] ${m.reaction === r ? 'bg-encre' : 'bg-surface'}`}
+                className={`grid size-10 place-items-center rounded-full text-[1.3rem] shadow-[0_2px_0_var(--levre)] ${m.reaction === r ? 'bg-zone' : 'bg-surface'}`}
               >
                 {r}
               </button>

@@ -36,26 +36,27 @@ export function Sheet({ ouvert, fermer, titre, children }: Props) {
 
   return createPortal(
     <div className="fixed inset-0 z-40 flex items-end justify-center">
-      <div className="voile absolute inset-0 bg-black/40" onClick={fermer} aria-hidden="true" />
+      <div className="voile absolute inset-0 bg-[rgb(16_17_40/0.5)]" onClick={fermer} aria-hidden="true" />
       <div
         ref={panneau}
         role="dialog"
         aria-modal="true"
         aria-labelledby={idTitre}
         tabIndex={-1}
-        className="panneau relative flex max-h-[92dvh] w-full max-w-xl flex-col rounded-t-[1.75rem] bg-surface outline-none"
+        className="panneau relative flex max-h-[92dvh] w-full max-w-xl flex-col rounded-t-[2rem] bg-surface shadow-[0_-6px_0_var(--zone)] outline-none"
       >
-        <div className="flex items-center gap-3 px-5 pt-5 pb-2">
-          <h2 id={idTitre} className="flex-1 text-[1.45rem] leading-tight font-bold tracking-tight">
+        <span className="mx-auto mt-2.5 h-1.5 w-11 rounded-full bg-surface-2" aria-hidden="true" />
+        <div className="flex items-center gap-3 px-5 pt-3 pb-2">
+          <h2 id={idTitre} className="flex-1 text-[1.6rem] leading-tight font-extrabold">
             {titre}
           </h2>
           <button
             type="button"
             onClick={fermer}
-            className="-mr-2 grid size-10 place-items-center rounded-full text-encre-2 hover:bg-surface-2"
+            className="-mr-1 grid size-10 place-items-center rounded-full bg-surface-2 text-encre-2 shadow-[0_3px_0_var(--levre)] active:translate-y-0.5"
             aria-label="Fermer"
           >
-            <X size={22} />
+            <X size={20} strokeWidth={2.75} />
           </button>
         </div>
         <div className="overflow-y-auto px-5 pt-2 pb-[calc(env(safe-area-inset-bottom)+1.25rem)]">{children}</div>
