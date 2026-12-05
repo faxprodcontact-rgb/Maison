@@ -167,7 +167,7 @@ export function Messages() {
             type="submit"
             disabled={(!texte.trim() && !photo) || envoi}
             aria-label={`Envoyer à ${autre.prenom}`}
-            className="grid size-11 shrink-0 place-items-center rounded-[0.9rem] bg-zone text-sur-zone shadow-[0_3px_0_var(--zone-levre)] transition active:translate-y-0.5 disabled:opacity-35"
+            className="grid size-11 shrink-0 place-items-center rounded-[0.9rem] bg-zone text-sur-zone transition active:translate-y-0.5 disabled:opacity-35"
           >
             <Send size={20} strokeWidth={2.5} />
           </button>
@@ -226,7 +226,7 @@ export function Messages() {
           type="button"
           onClick={basculerAnciens}
           aria-expanded={voirAnciens}
-          className="mx-auto mt-4 flex items-center gap-1.5 rounded-full bg-surface px-4 py-2 text-[0.92rem] font-bold text-encre-2 shadow-[0_3px_0_var(--levre)] active:translate-y-0.5"
+          className="mx-auto mt-4 flex items-center gap-1.5 rounded-full bg-surface px-4 py-2 text-[0.92rem] font-bold text-encre-2 active:translate-y-0.5"
         >
           <ChevronDown size={18} strokeWidth={2.75} className={`transition-transform ${voirAnciens ? 'rotate-180' : ''}`} />
           {voirAnciens ? 'Masquer les mots plus anciens' : `Mots plus anciens (${anciens.length})`}
@@ -283,7 +283,7 @@ function Mot({
         )}
         <footer className="mt-1 flex items-center gap-2 text-[0.82rem] font-semibold text-encre-3">
           {m.reaction && (
-            <span className="rounded-full bg-surface px-2 py-0.5 text-[1rem] shadow-[0_2px_0_var(--levre)]" aria-label={`Réaction : ${m.reaction}`}>
+            <span className="rounded-full bg-surface px-2 py-0.5 text-[1rem]" aria-label={`Réaction : ${m.reaction}`}>
               {m.reaction}
             </span>
           )}
@@ -326,7 +326,7 @@ function Mot({
                   setChoisir(false)
                 }}
                 aria-pressed={m.reaction === r}
-                className={`grid size-10 place-items-center rounded-full text-[1.3rem] shadow-[0_2px_0_var(--levre)] ${m.reaction === r ? 'bg-zone' : 'bg-surface'}`}
+                className={`grid size-10 place-items-center rounded-full text-[1.3rem] ${m.reaction === r ? 'bg-zone' : 'bg-surface'}`}
               >
                 {r}
               </button>

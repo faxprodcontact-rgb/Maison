@@ -43,7 +43,7 @@ export function Sheet({ ouvert, fermer, titre, children }: Props) {
         aria-modal="true"
         aria-labelledby={idTitre}
         tabIndex={-1}
-        className="panneau relative flex max-h-[92dvh] w-full max-w-xl flex-col rounded-t-[2rem] bg-surface shadow-[0_-6px_0_var(--zone)] outline-none [touch-action:pan-y_pinch-zoom]"
+        className="panneau relative flex max-h-[92dvh] w-full max-w-xl flex-col rounded-t-[2rem] bg-surface outline-none [touch-action:pan-y_pinch-zoom]"
       >
         <span className="mx-auto mt-2.5 h-1.5 w-11 rounded-full bg-surface-2" aria-hidden="true" />
         <div className="flex items-center gap-3 px-5 pt-3 pb-2">
@@ -53,7 +53,7 @@ export function Sheet({ ouvert, fermer, titre, children }: Props) {
           <button
             type="button"
             onClick={fermer}
-            className="-mr-1 grid size-10 place-items-center rounded-full bg-surface-2 text-encre-2 shadow-[0_3px_0_var(--levre)] active:translate-y-0.5"
+            className="-mr-1 grid size-10 place-items-center rounded-full bg-surface-2 text-encre-2 active:translate-y-0.5"
             aria-label="Fermer"
           >
             <X size={20} strokeWidth={2.75} />

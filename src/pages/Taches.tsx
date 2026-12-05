@@ -110,12 +110,12 @@ export function Taches() {
                 key={p.cle}
                 type="button"
                 onClick={() => setPieceOuverte(p)}
-                className="carte flex flex-col items-start gap-3 p-4 text-left transition-transform active:translate-y-0.5 active:shadow-[0_2px_0_var(--levre)]"
+                className="carte flex flex-col items-start gap-3 p-4 text-left transition-transform active:translate-y-0.5"
               >
                 {/* Tuile en couleur quand il y a quelque chose à faire dans la pièce */}
                 <span
                   className={`grid size-12 place-items-center rounded-[0.9rem] ${
-                    n > 0 ? 'bg-zone text-sur-zone shadow-[0_3px_0_var(--zone-levre)]' : 'bg-zone-doux text-encre'
+                    n > 0 ? 'bg-zone text-sur-zone' : 'bg-zone-doux text-encre'
                   }`}
                 >
                   <p.icone size={24} strokeWidth={2.25} aria-hidden="true" />
@@ -244,7 +244,7 @@ function FichePiece({
           <button
             type="submit"
             disabled={!titre.trim()}
-            className="grid w-13 shrink-0 place-items-center rounded-[1rem] bg-zone text-sur-zone shadow-[0_3px_0_var(--zone-levre)] transition-transform active:translate-y-0.5 disabled:opacity-45 disabled:active:translate-y-0"
+            className="grid w-13 shrink-0 place-items-center rounded-[1rem] bg-zone text-sur-zone transition-transform active:translate-y-0.5 disabled:opacity-45 disabled:active:translate-y-0"
             aria-label="Ajouter"
           >
             <Plus size={24} strokeWidth={2.75} />
@@ -295,7 +295,7 @@ function FichePiece({
             >
               <span className="min-w-0">Ce qui a été fait</span>
               <span className="bulle">{faites.length}</span>
-              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-surface-2 text-encre-2 shadow-[0_2px_0_var(--levre)]">
+              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-surface-2 text-encre-2">
                 <ChevronDown size={18} strokeWidth={2.75} className={`transition-transform ${voirFaites ? 'rotate-180' : ''}`} />
               </span>
             </button>

@@ -1,106 +1,117 @@
 @import 'tailwindcss';
 
 :root {
-  /* Fond lavande très pâle, encre indigo profond : les couleurs des onglets ressortent dessus */
-  --fond: #f1f2fa;
+  /* Bento : fond gris bleuté, cases blanches à plat, grandes cases bleu nuit, un seul accent jaune */
+  --fond: #e9ebf2;
   --surface: #ffffff;
-  --surface-2: #e9ebf7;
-  --encre: #1c1d3a;
-  --encre-levre: #07081c;
-  --encre-2: #4f5378;
-  --encre-3: #8285ab;
-  --trait: #e3e5f2;
-  --levre: #d5d8ec;
-  --retard: #d0353f;
-  --bientot: #1c1d3a;
+  --surface-2: #f1f2f7;
+  --encre: #10163a;
+  --encre-levre: #10163a;
+  --encre-2: #4d5377;
+  --encre-3: #6b7194;
+  --trait: #e3e5ee;
+  --levre: transparent;
+  --retard: #c0302a;
+  --bientot: #10163a;
   --ok: #15804a;
-  --sur-zone: #1c1d3a;
-  --vedette: #1f2145;
-  --vedette-levre: #07081c;
-  --sur-vedette: #f3f4ff;
-  --hauteur-nav: 4.6rem;
+  --sur-zone: #141b3d;
+  --vedette: #141b3d;
+  --vedette-levre: transparent;
+  --sur-vedette: #ffffff;
+  --vedette-2: #222b58;
+  --vedette-texte-2: #b7bddb;
+  --accent: #ffd447;
+  --accent-fonce: #d9a400;
+  --accent-doux: #fff3c4;
+  --hauteur-nav: 3.75rem;
+  --rayon: 1.6rem;
 
-  /* Une couleur par onglet : le remplissage, la lèvre (le relief dessous) et la teinte douce */
-  --soleil: #ffc94a;
-  --soleil-levre: #e0a224;
-  --soleil-doux: #fff1c9;
+  /* Les teintes gardées pour les catégories, les pièces et les petits repères */
+  --soleil: #ffd447;
+  --soleil-levre: #d9a400;
+  --soleil-doux: #fff3c4;
   --pomme: #74d99a;
-  --pomme-levre: #43b46b;
-  --pomme-doux: #dcf6e4;
+  --pomme-levre: #2f9d5d;
+  --pomme-doux: #d9f2e4;
   --lagon: #7dbdff;
-  --lagon-levre: #4f93e3;
-  --lagon-doux: #dfeeff;
+  --lagon-levre: #3b6fe0;
+  --lagon-doux: #dce5fb;
   --framboise: #ff94b2;
-  --framboise-levre: #e5698d;
-  --framboise-doux: #ffe2ea;
+  --framboise-levre: #d9557d;
+  --framboise-doux: #fde3ea;
   --lilas: #ad9dff;
-  --lilas-levre: #8670e8;
-  --lilas-doux: #ebe7ff;
+  --lilas-levre: #7b5ce0;
+  --lilas-doux: #ece5fc;
   --abricot: #ffad6d;
-  --abricot-levre: #e48841;
-  --abricot-doux: #ffe8d5;
+  --abricot-levre: #e0742f;
+  --abricot-doux: #fde8d6;
 
-  --zone: var(--soleil);
-  --zone-levre: var(--soleil-levre);
-  --zone-doux: var(--soleil-doux);
+  --zone: var(--accent);
+  --zone-levre: var(--accent-fonce);
+  --zone-doux: var(--accent-doux);
 
   --evt-rdv: #1baf7a;
   --evt-sortie: #6250d6;
   --evt-famille: #e87ba4;
   --evt-sante: #008300;
   --evt-anniv: #eda100;
-  --evt-autre: #8285ab;
-  --mot-doux: #ffe2ea;
-  --mot-doux-encre: #c2366f;
-  --mot-important: #fde6e4;
+  --evt-autre: #7f85a6;
+  --mot-doux: #fde3ea;
+  --mot-doux-encre: #b42f66;
+  --mot-important: #fde3dc;
   --mot-normal: #ffffff;
-  --piece-salon: #d6e6fb;
-  --piece-cuisine: #fdebb8;
-  --piece-couloir: #eceef6;
-  --piece-amis: #fcdacb;
-  --piece-sdb: #cdeeea;
-  --piece-chambre: #d6f1dc;
-  --piece-dressing: #e7defb;
-  --piece-autre: #e6e8f3;
+  --piece-salon: #dce5fb;
+  --piece-cuisine: #fff1c2;
+  --piece-couloir: #eceef5;
+  --piece-amis: #fde3dc;
+  --piece-sdb: #d4f0ec;
+  --piece-chambre: #d9f2e4;
+  --piece-dressing: #ece5fc;
+  --piece-autre: #e6e8f1;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --fond: #13142a;
-    --surface: #1f2142;
-    --surface-2: #2a2d54;
+    --fond: #0b0f24;
+    --surface: #171d3d;
+    --surface-2: #222a52;
     --encre: #eef0ff;
-    --encre-levre: #a9addb;
-    --encre-2: #b3b7e0;
-    --encre-3: #8287b8;
-    --trait: #2d3057;
-    --levre: #0b0c1e;
-    --retard: #ff7f85;
+    --encre-levre: #eef0ff;
+    --encre-2: #b7bddb;
+    --encre-3: #9096bd;
+    --trait: #262d55;
+    --levre: transparent;
+    --retard: #ff8a80;
     --bientot: #eef0ff;
     --ok: #62d596;
-    --sur-zone: #16172d;
-    --vedette: #2b2e5f;
-    --vedette-levre: #0b0c1e;
-    --sur-vedette: #f3f4ff;
+    --sur-zone: #141b3d;
+    --vedette: #222b5e;
+    --vedette-levre: transparent;
+    --sur-vedette: #ffffff;
+    --vedette-2: #2f3a75;
+    --vedette-texte-2: #c3c8e6;
+    --accent: #ffd447;
+    --accent-fonce: #ffe17a;
+    --accent-doux: #3a3322;
 
-    --soleil: #f4bb3c;
-    --soleil-levre: #a97b17;
-    --soleil-doux: #3a3122;
+    --soleil: #f4c63c;
+    --soleil-levre: #ffe17a;
+    --soleil-doux: #3a3322;
     --pomme: #5fcb87;
-    --pomme-levre: #2f8a51;
+    --pomme-levre: #7fe0a3;
     --pomme-doux: #1d3a2d;
     --lagon: #6aaaf6;
-    --lagon-levre: #3a70bd;
+    --lagon-levre: #93c2ff;
     --lagon-doux: #1e2f4f;
     --framboise: #f47fa1;
-    --framboise-levre: #b44f71;
+    --framboise-levre: #ffa3be;
     --framboise-doux: #42233b;
     --lilas: #9d8cf7;
-    --lilas-levre: #6551c7;
+    --lilas-levre: #bcb0ff;
     --lilas-doux: #2e2959;
     --abricot: #f69c5a;
-    --abricot-levre: #b86a2e;
+    --abricot-levre: #ffbb88;
     --abricot-doux: #3f2f22;
 
     --evt-rdv: #199e70;
@@ -108,11 +119,11 @@
     --evt-famille: #d55181;
     --evt-sante: #2aa02a;
     --evt-anniv: #c98500;
-    --evt-autre: #8287b8;
+    --evt-autre: #9096bd;
     --mot-doux: #42233b;
     --mot-doux-encre: #f08bb2;
     --mot-important: #3e2328;
-    --mot-normal: #1f2142;
+    --mot-normal: #171d3d;
     --piece-salon: #233656;
     --piece-cuisine: #3f3622;
     --piece-couloir: #262a4a;
@@ -120,18 +131,12 @@
     --piece-sdb: #1d3b3c;
     --piece-chambre: #1f3a2b;
     --piece-dressing: #342c52;
-    --piece-autre: #2a2d54;
+    --piece-autre: #222a52;
     color-scheme: dark;
   }
 }
 
-/* L'onglet ouvert colore toute l'app (y compris les panneaux qui s'ouvrent par-dessus) */
-[data-zone='soleil'] { --zone: var(--soleil); --zone-levre: var(--soleil-levre); --zone-doux: var(--soleil-doux); }
-[data-zone='pomme'] { --zone: var(--pomme); --zone-levre: var(--pomme-levre); --zone-doux: var(--pomme-doux); }
-[data-zone='lagon'] { --zone: var(--lagon); --zone-levre: var(--lagon-levre); --zone-doux: var(--lagon-doux); }
-[data-zone='framboise'] { --zone: var(--framboise); --zone-levre: var(--framboise-levre); --zone-doux: var(--framboise-doux); }
-[data-zone='lilas'] { --zone: var(--lilas); --zone-levre: var(--lilas-levre); --zone-doux: var(--lilas-doux); }
-[data-zone='abricot'] { --zone: var(--abricot); --zone-levre: var(--abricot-levre); --zone-doux: var(--abricot-doux); }
+/* Un seul accent dans toute l'app : les zones gardent leur nom mais prennent le jaune */
 
 @theme inline {
   --color-fond: var(--fond);
@@ -149,9 +154,16 @@
   --color-zone-levre: var(--zone-levre);
   --color-zone-doux: var(--zone-doux);
   --color-sur-zone: var(--sur-zone);
-  --font-sans: 'Nunito Variable', ui-rounded, system-ui, sans-serif;
-  --font-titre: 'Baloo 2 Variable', 'Nunito Variable', ui-rounded, system-ui, sans-serif;
-  --font-main: 'Caveat', 'Nunito Variable', cursive;
+  --font-sans: 'Inter Variable', system-ui, -apple-system, sans-serif;
+  --font-titre: 'Space Grotesk Variable', 'Inter Variable', system-ui, sans-serif;
+  --font-main: 'Caveat', 'Inter Variable', cursive;
+  --font-weight-bold: 600;
+  --font-weight-extrabold: 650;
+  --font-weight-black: 700;
+  --color-vedette: var(--vedette);
+  --color-vedette-2: var(--vedette-2);
+  --color-accent: var(--accent);
+  --color-accent-doux: var(--accent-doux);
 }
 
 @layer base {
@@ -164,7 +176,7 @@
     color: var(--encre);
     font-family: var(--font-sans);
     font-size: 1rem;
-    font-weight: 500;
+    font-weight: 450;
     line-height: 1.45;
     overscroll-behavior-y: none;
   }
@@ -172,8 +184,9 @@
   h2,
   h3 {
     font-family: var(--font-titre);
-    font-weight: 700;
+    font-weight: 600;
     line-height: 1.15;
+    letter-spacing: -0.015em;
   }
   button,
   input,
@@ -186,7 +199,7 @@
     cursor: pointer;
   }
   :focus-visible {
-    outline: 3px solid var(--zone-levre);
+    outline: 3px solid var(--encre);
     outline-offset: 2px;
   }
   .nombre {
@@ -197,37 +210,61 @@
 @layer components {
   .titre-page {
     font-family: var(--font-titre);
-    font-size: 2.55rem;
-    line-height: 1;
-    font-weight: 800;
-    letter-spacing: -0.015em;
+    font-size: 2rem;
+    line-height: 1.05;
+    font-weight: 700;
+    letter-spacing: -0.025em;
   }
 
-  /* Les gros montants et compteurs : ronds et gras, comme un score */
+  /* Les gros montants et compteurs : le chiffre est la star de chaque case */
   .chiffre {
     font-family: var(--font-titre);
-    font-weight: 800;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.03em;
     line-height: 1;
   }
 
-  /* Tout ce qui se touche a du relief : une lèvre pleine dessous, qui s'écrase à l'appui */
+  /* Bento : des cases à plat, très arrondies, posées sur le fond gris */
   .relief {
-    box-shadow: 0 4px 0 var(--levre);
+    box-shadow: none;
   }
   .carte {
     background: var(--surface);
-    border-radius: 1.4rem;
-    box-shadow: 0 4px 0 var(--levre);
+    border-radius: var(--rayon);
   }
 
-  /* Le grand panneau sombre en tête d'un onglet, façon tableau de score */
+  /* La grande case bleu nuit en tête d'un onglet : le chiffre clé de la page */
   .vedette {
-    border-radius: 1.75rem;
+    border-radius: var(--rayon);
     background: var(--vedette);
     color: var(--sur-vedette);
-    box-shadow: 0 5px 0 var(--vedette-levre);
+  }
+
+  /* La grille de cases : deux colonnes, une case peut prendre toute la largeur */
+  .bento {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem;
+  }
+  .case-bento {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+    border-radius: var(--rayon);
+    background: var(--surface);
+    padding: 1rem;
+    transition: transform 120ms;
+  }
+  a.case-bento:active,
+  button.case-bento:active {
+    transform: scale(0.98);
+  }
+  .case-bento-titre {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--encre-2);
   }
 
   .pastille {
@@ -240,11 +277,8 @@
     box-shadow: 0 0 0 2px var(--surface);
   }
 
-  .liste {
-    box-shadow: 0 4px 0 var(--levre);
-  }
   .liste > li + li {
-    border-top: 2px solid var(--fond);
+    border-top: 1px solid var(--trait);
   }
 
   .champ {
@@ -254,11 +288,11 @@
     background: var(--surface-2);
     padding: 0.8rem 0.95rem;
     font-size: 1rem;
-    font-weight: 600;
+    font-weight: 500;
     outline: none;
   }
   .champ:focus {
-    border-color: var(--zone-levre);
+    border-color: var(--vedette);
     background: var(--surface);
   }
   .champ::placeholder {
@@ -285,22 +319,20 @@
     gap: 0.45rem;
     border-radius: 999px;
     background: var(--surface);
-    box-shadow:
-      inset 0 0 0 2px var(--trait),
-      0 3px 0 var(--levre);
+    box-shadow: inset 0 0 0 1.5px var(--trait);
     padding: 0.5rem 0.95rem;
-    font-size: 0.95rem;
-    font-weight: 700;
+    font-size: 0.92rem;
+    font-weight: 600;
     transition: transform 90ms;
   }
   .puce[aria-checked='true'],
   .puce[aria-pressed='true'] {
-    background: var(--encre);
-    color: var(--fond);
-    box-shadow: 0 3px 0 var(--encre-levre);
+    background: var(--vedette);
+    color: var(--sur-vedette);
+    box-shadow: none;
   }
   .puce:active {
-    transform: translateY(2px);
+    transform: scale(0.96);
   }
 
   .bouton {
@@ -308,10 +340,10 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border-radius: 1.1rem;
-    padding: 0.85rem 1.15rem;
-    font-weight: 800;
-    font-size: 1.02rem;
+    border-radius: 999px;
+    padding: 0.85rem 1.3rem;
+    font-weight: 600;
+    font-size: 1rem;
     transition:
       transform 90ms,
       box-shadow 90ms;
@@ -320,22 +352,16 @@
     opacity: 0.45;
   }
   .bouton-principal {
-    background: var(--zone);
-    color: var(--sur-zone);
-    box-shadow: 0 4px 0 var(--zone-levre);
+    background: var(--vedette);
+    color: var(--sur-vedette);
   }
   .bouton-secondaire {
     background: var(--surface-2);
     color: var(--encre);
-    box-shadow: 0 4px 0 var(--levre);
   }
   .bouton-principal:not(:disabled):active,
   .bouton-secondaire:not(:disabled):active {
-    transform: translateY(3px);
-    box-shadow: 0 1px 0 var(--zone-levre);
-  }
-  .bouton-secondaire:not(:disabled):active {
-    box-shadow: 0 1px 0 var(--levre);
+    transform: scale(0.97);
   }
   .bouton-danger {
     color: var(--retard);
@@ -348,15 +374,14 @@
     gap: 0.4rem;
     border-radius: 999px;
     padding: 0.5rem 0.95rem;
-    font-size: 0.9rem;
-    font-weight: 800;
-    background: var(--zone);
+    font-size: 0.88rem;
+    font-weight: 600;
+    background: var(--accent);
     color: var(--sur-zone);
-    box-shadow: 0 3px 0 var(--zone-levre);
     transition: transform 90ms;
   }
   .bouton-pilule:active {
-    transform: translateY(2px);
+    transform: scale(0.96);
   }
 
   .case {
@@ -387,7 +412,6 @@
     height: 0.75rem;
     border-radius: 999px;
     background: var(--surface-2);
-    box-shadow: inset 0 2px 0 var(--levre);
   }
   .curseur::-moz-range-track {
     height: 0.75rem;
@@ -400,18 +424,15 @@
     width: 1.9rem;
     height: 1.9rem;
     border-radius: 999px;
-    background: var(--zone);
-    box-shadow:
-      inset 0 0 0 3px var(--surface),
-      0 3px 0 var(--zone-levre);
+    background: var(--vedette);
+    box-shadow: inset 0 0 0 3px var(--surface);
   }
   .curseur::-moz-range-thumb {
     width: 1.9rem;
     height: 1.9rem;
     border: 3px solid var(--surface);
     border-radius: 999px;
-    background: var(--zone);
-    box-shadow: 0 3px 0 var(--zone-levre);
+    background: var(--vedette);
   }
 
   /* Compteur rond (onglets, tiroirs) */
@@ -422,18 +443,17 @@
     height: 1.45rem;
     padding: 0 0.4rem;
     border-radius: 999px;
-    font-size: 0.8rem;
-    font-weight: 800;
+    font-size: 0.78rem;
+    font-weight: 700;
     line-height: 1;
-    background: var(--zone-doux);
-    color: var(--encre);
+    background: var(--accent);
+    color: var(--sur-zone);
   }
 }
 
 @layer components {
   .mot {
     background: var(--mot-normal);
-    box-shadow: 0 4px 0 var(--levre);
   }
   .mot[data-niveau='doux'] {
     background: var(--mot-doux);
@@ -443,9 +463,6 @@
   }
   .mot[data-niveau='important'] {
     background: var(--mot-important);
-    box-shadow:
-      inset 5px 0 0 var(--retard),
-      0 4px 0 var(--levre);
   }
   .mot[data-niveau='important'] .mot-etiquette {
     color: var(--retard);

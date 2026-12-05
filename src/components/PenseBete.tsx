@@ -159,7 +159,7 @@ export function PenseBete({
           <button
             type="submit"
             disabled={!texte.trim()}
-            className="grid w-13 shrink-0 place-items-center rounded-[1rem] bg-zone text-sur-zone shadow-[0_3px_0_var(--zone-levre)] transition-transform active:translate-y-0.5 disabled:opacity-45 disabled:active:translate-y-0"
+            className="grid w-13 shrink-0 place-items-center rounded-[1rem] bg-zone text-sur-zone transition-transform active:translate-y-0.5 disabled:opacity-45 disabled:active:translate-y-0"
             aria-label="Ajouter au pense-bête"
           >
             <Plus size={25} strokeWidth={2.75} />
@@ -178,7 +178,7 @@ export function PenseBete({
           <span className="min-w-0 flex-1 truncate text-[0.92rem] font-bold text-encre-2">{resume}</span>
           <span className="flex shrink-0 items-center gap-1.5 text-[0.92rem] font-extrabold">
             Options
-            <span className="grid size-7 place-items-center rounded-full bg-surface-2 text-encre-2 shadow-[0_2px_0_var(--levre)]">
+            <span className="grid size-7 place-items-center rounded-full bg-surface-2 text-encre-2">
               <ChevronDown size={18} strokeWidth={2.75} className={`transition-transform ${optionsOuvertes ? 'rotate-180' : ''}`} />
             </span>
           </span>

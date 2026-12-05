@@ -32,7 +32,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {message && (
           <div
             key={message.id}
-            className="toast pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-[1.2rem] bg-encre px-4 py-3 text-fond shadow-[0_4px_0_var(--encre-levre),0_14px_28px_-14px_rgb(20_20_60/0.6)]"
+            className="toast pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-[1.2rem] bg-encre px-4 py-3 text-fond"
           >
             <span className="flex-1 text-[0.95rem] font-bold">{message.texte}</span>
             {message.action && (

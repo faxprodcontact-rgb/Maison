@@ -15,7 +15,7 @@ export function Reglages() {
         avant={
           <Link
             to="/"
-            className="inline-flex items-center gap-1 rounded-full bg-surface/45 py-1.5 pr-3.5 pl-2 text-[0.92rem] font-bold active:translate-y-0.5"
+            className="inline-flex items-center gap-1 rounded-full bg-surface py-2 pr-3.5 pl-2 text-[0.92rem] font-semibold active:scale-95"
           >
             <ChevronLeft size={19} strokeWidth={2.75} /> Accueil
           </Link>

@@ -165,7 +165,7 @@ function CarteProjet({ projet: p, ouvrir }: { projet: Projet; ouvrir: () => void
           href={p.lien}
           target="_blank"
           rel="noopener noreferrer"
-          className="mb-4 ml-[4.5rem] inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-3 py-1.5 text-[0.88rem] font-bold shadow-[0_2px_0_var(--levre)]"
+          className="mb-4 ml-[4.5rem] inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-3 py-1.5 text-[0.88rem] font-bold"
         >
           <ExternalLink size={14} /> Voir sur {d}
         </a>

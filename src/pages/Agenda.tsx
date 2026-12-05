@@ -171,14 +171,14 @@ function VueSemaine({
                   onClick={() => ajouter(j)}
                   className={`${TUILE} transition-transform active:translate-y-0.5 ${
                     estAujourdhui
-                      ? 'bg-zone text-sur-zone shadow-[0_3px_0_var(--zone-levre)] active:shadow-[0_1px_0_var(--zone-levre)]'
-                      : 'bg-surface shadow-[0_3px_0_var(--levre)] active:shadow-[0_1px_0_var(--levre)]'
+                      ? 'bg-zone text-sur-zone'
+                      : 'bg-surface'
                   }`}
                   aria-label={`Ajouter un événement ${jourComplet(j)}`}
                 >
                   <ContenuTuile le={j} estAujourdhui={estAujourdhui} />
                 </button>
-                <div className="grid min-w-0 flex-1 gap-2.5">
+                <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] gap-2.5">
                   {duJour.length === 0 ? (
                     <p className="flex min-h-[4.25rem] items-center px-1 text-[0.92rem] font-semibold text-encre-2">
                       {estAujourdhui ? "Rien de prévu aujourd'hui" : 'Rien de prévu'}
@@ -202,7 +202,7 @@ function VueSemaine({
                   <ContenuTuile le={le} avecMois />
                 </span>
                 <span className="sr-only">{majuscule(jourComplet(le))}</span>
-                <div className="grid min-w-0 flex-1 gap-2.5">
+                <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] gap-2.5">
                   {duJour.map((o) => (
                     <CarteEvenement key={`${o.evenement.id}-${o.le}`} occurrence={o} ouvrir={ouvrir} />
                   ))}
@@ -218,7 +218,7 @@ function VueSemaine({
 
 // Bouton rond en relief (flèches du mois)
 const ROND =
-  'grid size-11 shrink-0 place-items-center rounded-full bg-surface-2 text-encre shadow-[0_3px_0_var(--levre)] transition-transform active:translate-y-0.5 active:shadow-[0_1px_0_var(--levre)]'
+  'grid size-11 shrink-0 place-items-center rounded-full bg-surface-2 text-encre transition-transform active:translate-y-0.5'
 
 function VueMois({
   evenements,
@@ -291,7 +291,7 @@ function VueMois({
                 aria-label={`${jourComplet(j)}${parJour.get(j) ? `, ${parJour.get(j)?.length} événement(s)` : ''}`}
                 className={`flex h-[3.15rem] flex-col items-center justify-start rounded-[0.95rem] pt-1.5 transition-transform active:translate-y-0.5 ${
                   estChoisi
-                    ? 'bg-zone text-sur-zone shadow-[0_3px_0_var(--zone-levre)]'
+                    ? 'bg-zone text-sur-zone'
                     : estAujourdhui
                       ? 'bg-zone-doux shadow-[inset_0_0_0_2px_var(--zone)]'
                       : ''

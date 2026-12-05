@@ -111,7 +111,7 @@ export function OngletPapiers() {
             onClick={() => setAjout(true)}
             className="mx-3 flex w-[calc(100%-1.5rem)] flex-col items-center gap-3 rounded-[1.5rem] border-2 border-dashed border-levre px-5 py-8 text-center"
           >
-            <span className="grid size-14 place-items-center rounded-[1.1rem] bg-zone text-sur-zone shadow-[0_4px_0_var(--zone-levre)]">
+            <span className="grid size-14 place-items-center rounded-[1.1rem] bg-zone text-sur-zone">
               <Upload size={26} strokeWidth={2.5} />
             </span>
             <span className="font-titre text-[1.25rem] leading-snug font-bold">Ajoutez votre premier papier</span>
@@ -277,7 +277,7 @@ function FichePapier({ doc, fermer, retire }: { doc: Document | null; fermer: ()
               </button>
               <button
                 type="button"
-                className="bouton flex-1 bg-retard text-surface shadow-[0_4px_0_color-mix(in_srgb,var(--retard)_70%,black)] active:translate-y-0.5"
+                className="bouton flex-1 bg-retard text-surface active:translate-y-0.5"
                 onClick={() => void supprimer()}
               >
                 Supprimer
@@ -378,7 +378,7 @@ function FormulairePapier({ lienFixe, fini, recharger }: { lienFixe?: Lien; fini
         {apercu ? (
           <img src={apercu} alt="Aperçu" className="max-h-44 rounded-xl" />
         ) : (
-          <span className="grid size-14 place-items-center rounded-[1.1rem] bg-zone text-sur-zone shadow-[0_4px_0_var(--zone-levre)]">
+          <span className="grid size-14 place-items-center rounded-[1.1rem] bg-zone text-sur-zone">
             {fichier ? <FileText size={26} strokeWidth={2.5} /> : <Upload size={26} strokeWidth={2.5} />}
           </span>
         )}

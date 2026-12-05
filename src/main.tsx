@@ -1,5 +1,5 @@
-import '@fontsource-variable/nunito/wght.css'
-import '@fontsource-variable/baloo-2/wght.css'
+import '@fontsource-variable/inter/wght.css'
+import '@fontsource-variable/space-grotesk/wght.css'
 import '@fontsource/caveat/500.css'
 import '@fontsource/caveat/700.css'
 import './index.css'

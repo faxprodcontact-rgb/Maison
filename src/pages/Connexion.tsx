@@ -67,7 +67,7 @@ export function Connexion() {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col px-6 pt-[calc(env(safe-area-inset-top)+5rem)] pb-10">
-      <img src={`${import.meta.env.BASE_URL}icon-192.png`} alt="" className="size-18 rounded-[1.3rem] shadow-[0_5px_0_var(--zone-levre)]" />
+      <img src={`${import.meta.env.BASE_URL}icon-192.png`} alt="" className="size-18 rounded-[1.3rem]" />
       <h1 className="titre-page mt-6">Mervans</h1>
       <p className="mt-3 font-semibold text-encre-2">Courses, tâches, budget et entretien de la maison, partagés entre vous deux.</p>
 

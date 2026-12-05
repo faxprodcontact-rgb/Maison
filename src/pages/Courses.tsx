@@ -156,7 +156,7 @@ export function Courses() {
       <div className="sticky top-0 z-20 -mt-2 bg-fond px-3 pt-[calc(env(safe-area-inset-top)+0.5rem)] pb-3">
         <form
           onSubmit={soumettre}
-          className="carte flex gap-2 p-2 focus-within:shadow-[inset_0_0_0_2px_var(--zone-levre),0_4px_0_var(--levre)]"
+          className="carte flex gap-2 p-2 focus-within:shadow-[inset_0_0_0_2px_var(--zone-levre)]"
         >
           <input
             className="min-w-0 flex-1 bg-transparent px-3 text-[1.05rem] font-semibold outline-none placeholder:font-medium placeholder:text-encre-3"
@@ -169,7 +169,7 @@ export function Courses() {
           />
           <button
             type="submit"
-            className="grid size-12 shrink-0 place-items-center rounded-[0.95rem] bg-zone text-sur-zone shadow-[0_3px_0_var(--zone-levre)] transition-transform active:translate-y-0.5 disabled:bg-surface-2 disabled:text-encre-3 disabled:shadow-none"
+            className="grid size-12 shrink-0 place-items-center rounded-[0.95rem] bg-zone text-sur-zone transition-transform active:translate-y-0.5 disabled:bg-surface-2 disabled:text-encre-3 disabled:shadow-none"
             disabled={!saisie.trim()}
             aria-label="Ajouter à la liste"
           >
@@ -189,7 +189,7 @@ export function Courses() {
                   void ajouter([quantite ? `${quantite} ${s.nom}` : s.nom])
                 }}
               >
-                <Plus size={15} strokeWidth={2.75} className="text-zone-levre" /> {s.nom}
+                <Plus size={15} strokeWidth={2.75} className="text-encre" /> {s.nom}
               </button>
             ))}
           </div>
@@ -326,7 +326,7 @@ export function Courses() {
           </button>
           <button
             type="button"
-            className="bouton flex-1 bg-retard text-surface shadow-[0_4px_0_color-mix(in_srgb,var(--retard)_70%,black)] active:translate-y-0.5"
+            className="bouton flex-1 bg-retard text-surface active:translate-y-0.5"
             onClick={() => void viderLaListe()}
           >
             Vider la liste
@@ -347,7 +347,7 @@ function LigneArticle({ article: a, cocher, retirer }: { article: Article; coche
         aria-pressed={a.coche}
         className="flex min-h-15 min-w-0 flex-1 items-center gap-3 py-2 pl-4 text-left"
       >
-        <span className={`case text-zone-levre ${a.coche ? '' : 'bg-zone-doux'}`} data-coche={a.coche} aria-hidden="true">
+        <span className={`case text-encre ${a.coche ? '' : 'bg-zone-doux'}`} data-coche={a.coche} aria-hidden="true">
           {a.coche && <Check size={17} strokeWidth={3.5} />}
         </span>
         <span className={`min-w-0 flex-1 text-[1.05rem] leading-snug font-bold ${a.coche ? 'text-encre-2 line-through decoration-2' : ''}`}>

@@ -315,7 +315,7 @@ export function FormulaireTache({
         onClick={() => setPlusOuvert((o) => !o)}
         aria-expanded={plusOuvert}
         aria-controls={idPlus}
-        className="mb-5 flex w-full items-center gap-3 rounded-[1.1rem] bg-surface-2 px-3 py-2.5 text-left shadow-[0_3px_0_var(--levre)] transition-transform active:translate-y-0.5"
+        className="mb-5 flex w-full items-center gap-3 rounded-[1.1rem] bg-surface-2 px-3 py-2.5 text-left transition-transform active:translate-y-0.5"
       >
         <span className="grid size-10 shrink-0 place-items-center rounded-[0.9rem] bg-zone-doux text-encre" aria-hidden="true">
           <SlidersHorizontal size={19} strokeWidth={2.4} />

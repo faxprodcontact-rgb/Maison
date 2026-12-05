@@ -194,7 +194,7 @@ function OngletDepenses() {
                   </span>
                   <span className="mt-1.5 ml-[2.85rem] block h-2.5 rounded-full bg-surface-2">
                     <span
-                      className="block h-full rounded-full bg-zone shadow-[inset_0_-2px_0_var(--zone-levre)]"
+                      className="block h-full rounded-full bg-zone"
                       style={{ width: `${Math.max(2, (montant / maxCategorie) * 100)}%` }}
                     />
                   </span>

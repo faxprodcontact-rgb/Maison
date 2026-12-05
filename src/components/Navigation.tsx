@@ -33,40 +33,41 @@ export function Navigation() {
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-30 px-2.5"
-      style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 0.5rem)' }}
+      className="fixed inset-x-0 bottom-0 z-30 px-3"
+      style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 0.75rem)' }}
       aria-label="Navigation principale"
     >
-      <ul className="mx-auto flex h-[var(--hauteur-nav)] max-w-xl items-stretch gap-1 rounded-[1.6rem] bg-surface p-1.5 shadow-[0_4px_0_var(--levre),0_14px_30px_-18px_rgb(20_20_60/0.5)]">
-        {ONGLETS.map(({ vers, libelle, icone: Icone, zone }) => {
+      <ul className="mx-auto flex h-[var(--hauteur-nav)] max-w-xl items-stretch gap-0.5 rounded-full bg-vedette p-1.5 shadow-[0_12px_30px_-14px_rgb(16_22_58/0.6)]">
+        {ONGLETS.map(({ vers, libelle, icone: Icone }) => {
           const n = compteurs[vers] ?? 0
           const alerte = vers !== '/courses'
           return (
-            <li key={vers} className="flex-1" data-zone={zone}>
+            <li key={vers} className="flex min-w-11 flex-1 justify-center has-[[aria-current=page]]:flex-[2.4]">
               <NavLink
                 to={vers}
                 end={vers === '/'}
+                aria-label={libelle}
                 className={({ isActive }) =>
-                  `flex h-full flex-col items-center justify-center gap-0.5 rounded-[1.15rem] text-[0.68rem] transition-transform active:translate-y-0.5 ${
-                    isActive ? 'bg-zone font-extrabold text-sur-zone shadow-[0_3px_0_var(--zone-levre)]' : 'font-bold text-encre-3'
+                  `flex h-full w-full items-center justify-center gap-1.5 rounded-full text-[0.82rem] font-semibold transition-colors active:scale-95 ${
+                    isActive ? 'bg-accent text-sur-zone' : 'text-[var(--vedette-texte-2)]'
                   }`
                 }
               >
                 {({ isActive }) => (
                   <>
                     <span className="relative">
-                      <Icone size={23} strokeWidth={isActive ? 2.5 : 2} />
-                      {n > 0 && (
+                      <Icone size={21} strokeWidth={isActive ? 2.4 : 2} aria-hidden="true" />
+                      {n > 0 && !isActive && (
                         <span
-                          className={`absolute -top-2 -right-3 grid h-[1.2rem] min-w-[1.2rem] place-items-center rounded-full px-1 text-[0.66rem] leading-none font-extrabold ring-2 ring-surface ${
-                            alerte ? 'bg-retard text-white' : 'bg-encre text-fond'
+                          className={`absolute -top-2 -right-2.5 grid h-[1.15rem] min-w-[1.15rem] place-items-center rounded-full px-1 text-[0.64rem] leading-none font-bold ring-2 ring-[var(--vedette)] ${
+                            alerte ? 'bg-retard text-white' : 'bg-surface text-encre'
                           }`}
                         >
                           {n > 99 ? '99+' : n}
                         </span>
                       )}
                     </span>
-                    {libelle}
+                    {isActive && <span aria-hidden="true">{libelle}</span>}
                   </>
                 )}
               </NavLink>

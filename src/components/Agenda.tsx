@@ -50,7 +50,7 @@ export function CarteEvenement({
   return (
     <Conteneur
       {...(ouvrir ? { type: 'button' as const, onClick: () => ouvrir(e) } : {})}
-      className="carte flex w-full items-center gap-3 rounded-[1.2rem] py-3 pr-3.5 pl-3 text-left transition-transform active:translate-y-0.5 active:shadow-[0_2px_0_var(--levre)]"
+      className="carte flex w-full items-center gap-3 rounded-[1.2rem] py-3 pr-3.5 pl-3 text-left transition-transform active:translate-y-0.5"
     >
       <PuceType type={e.type} />
       <span className="min-w-0 flex-1">
@@ -105,7 +105,7 @@ export function useQuestions(appliquer: Appliquer, recharger: () => void) {
 }
 
 // Une question attend une action : elle porte la couleur de l'onglet en bordure et en relief
-const CARTE_ACTION = 'carte p-4 shadow-[inset_0_0_0_3px_var(--zone),0_4px_0_var(--zone-levre)]'
+const CARTE_ACTION = 'carte p-4 shadow-[inset_0_0_0_3px_var(--zone)]'
 
 /** Les questions qui attendent quelque chose de moi */
 export function QuestionsEnAttente({
@@ -337,7 +337,7 @@ export function FormulaireEvenement({
                 aria-pressed={choisi}
                 onClick={() => setType(t.cle)}
                 className={`flex flex-col items-center gap-1.5 rounded-[1.1rem] px-1 pt-2.5 pb-2 text-center text-[0.85rem] leading-tight font-extrabold transition-transform active:translate-y-0.5 ${
-                  choisi ? 'bg-encre text-fond shadow-[0_3px_0_var(--encre-levre)]' : 'bg-surface-2 text-encre-2 shadow-[0_3px_0_var(--levre)]'
+                  choisi ? 'bg-encre text-fond' : 'bg-surface-2 text-encre-2'
                 }`}
               >
                 <PuceType type={t.cle} taille={36} />
@@ -422,7 +422,7 @@ export function FormulaireEvenement({
         onClick={() => setPlusOuvert((o) => !o)}
         aria-expanded={plusOuvert}
         aria-controls={idPlus}
-        className="mb-5 flex w-full items-center gap-3 rounded-[1.1rem] bg-surface-2 px-3 py-2.5 text-left shadow-[0_3px_0_var(--levre)] transition-transform active:translate-y-0.5"
+        className="mb-5 flex w-full items-center gap-3 rounded-[1.1rem] bg-surface-2 px-3 py-2.5 text-left transition-transform active:translate-y-0.5"
       >
         <span className="grid size-10 shrink-0 place-items-center rounded-[0.9rem] bg-zone-doux text-encre" aria-hidden="true">
           <SlidersHorizontal size={19} strokeWidth={2.4} />

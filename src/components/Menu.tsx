@@ -46,7 +46,7 @@ export function MenuSemaine({ ouvrir }: { ouvrir: OuvrirMenu }) {
                 {/* Le jour comme une petite page de calendrier ; celle d'aujourd'hui en couleur */}
                 <span
                   className={`grid size-[3.25rem] shrink-0 place-content-center rounded-[0.9rem] text-center ${
-                    i === 0 ? 'bg-zone text-sur-zone shadow-[0_3px_0_var(--zone-levre)]' : 'bg-zone-doux text-encre'
+                    i === 0 ? 'bg-zone text-sur-zone' : 'bg-zone-doux text-encre'
                   }`}
                 >
                   <span className="text-[0.85rem] leading-none font-extrabold">{JOURS_COURTS[date.getDay()]}</span>

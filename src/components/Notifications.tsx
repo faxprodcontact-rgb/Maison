@@ -167,7 +167,7 @@ export function BandeauNotifications() {
   }
 
   return (
-    <div className="carte mx-3 mt-6 flex items-center gap-3 px-3.5 py-3">
+    <div className="carte mx-3 mt-1 mb-2.5 flex items-center gap-3 px-3.5 py-3">
       <span className="grid size-11 shrink-0 place-items-center rounded-[0.9rem] bg-zone-doux">
         <BellRing size={21} />
       </span>

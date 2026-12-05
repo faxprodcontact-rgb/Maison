@@ -1,8 +1,6 @@
 import { ChevronDown, type LucideIcon, Plus } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
-import { useLocation } from 'react-router-dom'
 import { useFoyer } from '../lib/foyer'
-import { ongletDe } from '../lib/zones'
 
 /**
  * Pastille d'une personne, ou des deux quand cle est null.
@@ -75,39 +73,31 @@ export function nomPersonne(prenom: string | undefined, cle: string | null) {
 }
 
 /**
- * La bannière en tête d'un onglet, dans la couleur de l'onglet, avec son icône en filigrane.
- * `sousTitre` porte l'information la plus utile de la page (« 5 à faire », « 3 articles »).
+ * L'en-tête d'un onglet, façon Bento : une petite ligne d'info au-dessus, le titre en grand,
+ * et à droite un bouton ou une pastille (`apres`). `sousTitre` porte l'information la plus utile
+ * de la page (« 5 à faire », « 3 articles »).
  */
 export function TitrePage({
   children,
   apres,
   sousTitre,
   avant,
-  icone,
 }: {
   children: ReactNode
   apres?: ReactNode
   sousTitre?: ReactNode
   /** Au-dessus du titre, par exemple un lien de retour */
   avant?: ReactNode
-  /** L'icône en filigrane, si ce n'est pas celle de l'onglet */
+  /** Ancien filigrane, gardé pour la compatibilité : il n'est plus affiché */
   icone?: LucideIcon
 }) {
-  const { pathname } = useLocation()
-  const Icone = icone ?? ongletDe(pathname).icone
   return (
-    <header className="relative mb-6 overflow-hidden rounded-b-[2rem] bg-zone px-5 pt-[calc(env(safe-area-inset-top)+1.6rem)] pb-6 text-sur-zone shadow-[0_5px_0_var(--zone-levre)]">
-      <Icone
-        aria-hidden="true"
-        size={156}
-        strokeWidth={1.6}
-        className="pointer-events-none absolute -right-7 -bottom-10 -rotate-12 opacity-[0.17]"
-      />
-      {avant && <div className="relative -mt-2 mb-3">{avant}</div>}
-      <div className="relative flex items-end gap-3">
+    <header className="px-5 pt-[calc(env(safe-area-inset-top)+1.5rem)] pb-4">
+      {avant && <div className="-mt-1 mb-3">{avant}</div>}
+      <div className="flex items-end gap-3">
         <div className="min-w-0 flex-1">
+          {sousTitre && <p className="mb-0.5 text-[0.88rem] font-medium text-encre-2">{sousTitre}</p>}
           <h1 className="titre-page">{children}</h1>
-          {sousTitre && <p className="mt-1.5 text-[1.02rem] font-bold opacity-80">{sousTitre}</p>}
         </div>
         {apres}
       </div>
@@ -121,10 +111,10 @@ export function BoutonAjouter({ onClick, libelle }: { onClick: () => void; libel
       type="button"
       onClick={onClick}
       aria-label={libelle}
-      className="fixed right-[max(1.25rem,calc(50vw-17.5rem+1.25rem))] z-30 grid size-16 place-items-center rounded-[1.4rem] bg-zone text-sur-zone shadow-[0_5px_0_var(--zone-levre),0_12px_24px_-12px_rgb(20_20_60/0.55)] transition-transform active:translate-y-1"
-      style={{ bottom: 'calc(var(--hauteur-nav) + env(safe-area-inset-bottom) + 1.4rem)' }}
+      className="fixed right-[max(1rem,calc(50vw-17.5rem+1rem))] z-30 grid size-14 place-items-center rounded-full bg-accent text-sur-zone shadow-[0_10px_24px_-10px_rgb(16_22_58/0.55)] transition-transform active:scale-95"
+      style={{ bottom: 'calc(var(--hauteur-nav) + env(safe-area-inset-bottom) + 2rem)' }}
     >
-      <Plus size={30} strokeWidth={2.75} />
+      <Plus size={28} strokeWidth={2.5} />
     </button>
   )
 }
@@ -165,9 +155,9 @@ function couleurTitre(ton: PropsSection['ton']) {
 
 function SectionFixe({ titre, apres, children, ton, compte }: PropsSection) {
   return (
-    <section className="mt-7 first:mt-0">
+    <section className="mt-6 first:mt-0">
       <div className="flex items-center gap-2 px-5 pb-2.5">
-        <h2 className={`flex min-w-0 flex-1 items-center gap-2 text-[1.2rem] ${couleurTitre(ton)}`}>
+        <h2 className={`flex min-w-0 flex-1 items-center gap-2 text-[1.1rem] ${couleurTitre(ton)}`}>
           {titre}
           {compte !== undefined && compte > 0 && <span className="bulle">{compte}</span>}
         </h2>
@@ -185,8 +175,8 @@ function SectionFixe({ titre, apres, children, ton, compte }: PropsSection) {
 function SectionRepliable({ titre, apres, children, ton, compte, repli }: PropsSection & { repli: { id: string; ouvert?: boolean } }) {
   const [ouvert, basculer] = useTiroir(repli.id, repli.ouvert ?? false)
   return (
-    <section className="mt-4 first:mt-0 [&+section]:mt-4">
-      <div className="carte mx-3 flex items-center transition-transform has-[>h2>button:active]:translate-y-0.5">
+    <section className="mt-2.5 first:mt-0 [&+section]:mt-2.5">
+      <div className="carte mx-3 flex items-center transition-transform has-[>h2>button:active]:scale-[0.99]">
         <h2 className={`min-w-0 flex-1 text-[1.12rem] ${couleurTitre(ton)}`}>
           <button
             type="button"
@@ -206,7 +196,7 @@ function SectionRepliable({ titre, apres, children, ton, compte, repli }: PropsS
           aria-hidden="true"
           className="grid h-12 w-11 shrink-0 place-items-center pr-1 text-encre-2"
         >
-          <span className={`grid size-8 place-items-center rounded-full ${ouvert ? 'bg-zone text-sur-zone' : 'bg-surface-2'}`}>
+          <span className={`grid size-8 place-items-center rounded-full ${ouvert ? 'bg-vedette text-[var(--sur-vedette)]' : 'bg-surface-2'}`}>
             <ChevronDown size={19} strokeWidth={2.75} className={`transition-transform ${ouvert ? 'rotate-180' : ''}`} />
           </span>
         </button>
@@ -246,7 +236,7 @@ export function Tiroir({
         >
           <span className="min-w-0">{titre}</span>
           {compte !== undefined && compte > 0 && <span className="bulle">{compte}</span>}
-          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-surface-2 text-encre-2 shadow-[0_2px_0_var(--levre)]">
+          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-surface-2 text-encre-2">
             <ChevronDown size={18} strokeWidth={2.75} className={`transition-transform ${ouvert ? 'rotate-180' : ''}`} />
           </span>
         </button>
@@ -257,7 +247,7 @@ export function Tiroir({
 }
 
 export function Liste({ children }: { children: ReactNode }) {
-  return <ul className="liste mx-3 overflow-hidden rounded-[1.35rem] bg-surface">{children}</ul>
+  return <ul className="liste mx-3 overflow-hidden rounded-[var(--rayon)] bg-surface">{children}</ul>
 }
 
 type Option<T extends string> = { valeur: T; libelle: ReactNode }
@@ -307,7 +297,7 @@ export function Onglets<T extends string>({
     <div
       role="radiogroup"
       aria-label={etiquette}
-      className="mx-3 mb-6 flex gap-1 overflow-x-auto rounded-[1.35rem] bg-surface p-1.5 shadow-[0_4px_0_var(--levre)] [scrollbar-width:none]"
+      className="mx-3 mb-3 flex gap-1 overflow-x-auto rounded-[1.25rem] bg-surface p-1 [scrollbar-width:none]"
     >
       {options.map((o) => {
         const actif = valeur === o.valeur
@@ -318,8 +308,8 @@ export function Onglets<T extends string>({
             role="radio"
             aria-checked={actif}
             onClick={() => changer(o.valeur)}
-            className={`flex shrink-0 grow items-center justify-center gap-1.5 rounded-[0.95rem] px-3 py-2 text-[0.92rem] whitespace-nowrap transition-transform active:translate-y-0.5 ${
-              actif ? 'bg-zone font-extrabold text-sur-zone shadow-[0_3px_0_var(--zone-levre)]' : 'font-bold text-encre-2'
+            className={`flex min-h-11 shrink-0 grow items-center justify-center gap-1.5 rounded-[1rem] px-3 py-2 text-[0.92rem] font-semibold whitespace-nowrap transition-colors ${
+              actif ? 'bg-vedette text-[var(--sur-vedette)]' : 'text-encre-2'
             }`}
           >
             {o.libelle}
@@ -351,8 +341,8 @@ export function Groupe({ etiquette, children }: { etiquette: string; children: R
 
 export function Vide({ titre, children }: { titre: string; children?: ReactNode }) {
   return (
-    <div className="mx-3 rounded-[1.5rem] border-2 border-dashed border-levre px-5 py-7 text-center">
-      <p className="font-titre text-[1.35rem] leading-snug font-bold">{titre}</p>
+    <div className="mx-3 rounded-[var(--rayon)] bg-surface px-5 py-7 text-center">
+      <p className="font-titre text-[1.25rem] leading-snug font-semibold">{titre}</p>
       {children && <div className="mx-auto mt-2 max-w-[30ch] text-encre-2">{children}</div>}
     </div>
   )

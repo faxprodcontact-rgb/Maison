@@ -45,7 +45,7 @@ export function Rejoindre({ email, rejoint }: { email: string; rejoint: () => vo
           <label className="mb-6 block">
             <span className="mb-2 block text-[0.92rem] font-extrabold text-encre-2">Code du foyer</span>
             <input
-              className="champ chiffre !bg-surface text-[1.5rem] tracking-[0.12em] uppercase shadow-[0_3px_0_var(--levre)]"
+              className="champ chiffre !bg-surface text-[1.5rem] tracking-[0.12em] uppercase"
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder="XXXX-XXXX"
