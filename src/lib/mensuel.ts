@@ -1,4 +1,4 @@
-import type { LigneMensuelle } from './types'
+import type { EnAttente, LigneMensuelle, ReleveCompte } from './types'
 
 // Les mois sont au format 'AAAA-MM'. Les montants sont additionnés en centimes pour rester exacts.
 
@@ -175,15 +175,109 @@ export function mouvements(lignes: LigneMensuelle[], apres: string, jusqua: stri
   return resultat.sort((a, b) => a.le.localeCompare(b.le))
 }
 
-/** Le solde du compte au jour `date` : le relevé, plus ce qui est arrivé et moins ce qui est parti depuis. */
-export function soldeAu(
+/** Décale une date 'AAAA-MM-JJ' de n jours. */
+function decalerJours(date: string, n: number): string {
+  const [annee, m, j] = date.split('-').map(Number)
+  const d = new Date(annee, m - 1, j + n)
+  return `${decalerMois(`${d.getFullYear()}-${d.getMonth() + 1}`, 0)}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+/** Le premier jour après `date` qui n'est ni un samedi ni un dimanche : la banque ne prélève pas le week-end. */
+export function prochainJourOuvre(date: string): string {
+  const [annee, m, j] = date.split('-').map(Number)
+  const semaine = new Date(annee, m - 1, j).getDay()
+  return decalerJours(date, semaine === 5 ? 3 : semaine === 6 ? 2 : 1)
+}
+
+/** Ce qu'il faut d'un relevé pour calculer la suite (un relevé d'avant « en attente » n'en a pas). */
+type Releve = Pick<ReleveCompte, 'solde' | 'le'> & Partial<Pick<ReleveCompte, 'cree_le' | 'en_attente'>>
+
+/**
+ * La ligne d'un mouvement en attente et sa date prévue, telles qu'elles sont aujourd'hui : si le montant a changé
+ * depuis, c'est la suite de la ligne qui compte. null si la ligne a été effacée ou arrêtée avant ce mois.
+ */
+function retrouver(lignes: LigneMensuelle[], attente: EnAttente): { ligne: LigneMensuelle; prevu: string } | null {
+  const mois = moisDe(attente.le)
+  const vues = new Set<string>()
+  let ligne = lignes.find((l) => l.id === attente.ligne)
+  while (ligne && !compteDans(ligne, mois) && !vues.has(ligne.id)) {
+    const id: string = ligne.id
+    vues.add(id)
+    ligne = lignes.find((l) => l.suite_de === id)
+  }
+  if (!ligne || !compteDans(ligne, mois)) return null
+  return { ligne, prevu: ligne.frequence === 'ponctuel' ? ligne.debut : dateDansLeMois(mois, ligne.jour ?? 1) }
+}
+
+/**
+ * Les mouvements depuis un relevé, jusqu'à `jusqua` inclus : ceux qui étaient en attente ce jour-là,
+ * comptés le jour ouvré suivant, puis ceux prévus après. `prevu` garde la date d'origine.
+ */
+export function mouvementsDepuis(
   lignes: LigneMensuelle[],
-  releve: { solde: number | string; le: string; cree_le?: string },
-  date: string,
-): number {
-  const total = mouvements(lignes, releve.le, date, releve.cree_le).reduce(
-    (s, m) => s + enCentimes(m.montant),
-    enCentimes(releve.solde),
-  )
+  releve: Releve,
+  jusqua: string,
+): (Mouvement & { prevu: string })[] {
+  const le = prochainJourOuvre(releve.le)
+  const enAttente = (le <= jusqua ? (releve.en_attente ?? []) : []).flatMap((a) => {
+    const trouve = retrouver(lignes, a)
+    // Déplacé après le relevé entre-temps : il est déjà compté à sa nouvelle date
+    if (!trouve || trouve.prevu > releve.le) return []
+    return [{ ...trouve, le, montant: (trouve.ligne.sens === 'revenu' ? 1 : -1) * Number(trouve.ligne.montant) }]
+  })
+  const prevus = mouvements(lignes, releve.le, jusqua, releve.cree_le).map((m) => ({ ...m, prevu: m.le }))
+  return [...enAttente, ...prevus].sort((a, b) => a.le.localeCompare(b.le))
+}
+
+/** Le solde du compte au jour `date` : le relevé, plus ce qui est arrivé et moins ce qui est parti depuis. */
+export function soldeAu(lignes: LigneMensuelle[], releve: Releve, date: string): number {
+  const total = mouvementsDepuis(lignes, releve, date).reduce((s, m) => s + enCentimes(m.montant), enCentimes(releve.solde))
+  return total / 100
+}
+
+/** Un mouvement plus ancien que ça est forcément passé (sauf s'il a été noté en attente). */
+const JOURS_A_VERIFIER = 10
+
+export type AVerifier = {
+  ligne: LigneMensuelle
+  prevu: string
+  montant: number
+  /** Réponse proposée : passé à la banque, ou encore en attente */
+  passe: boolean
+  /** Déjà compris dans le solde calculé par l'app depuis le dernier relevé */
+  compte: boolean
+}
+
+/**
+ * Au moment de saisir le solde : les mouvements prévus ces derniers jours, à confirmer un par un. La banque les décale
+ * souvent (week-end, jour férié) ; sans ça, l'app croit passé tout ce qui était prévu avant la saisie.
+ */
+export function aVerifier(lignes: LigneMensuelle[], releve: Releve | null, auj: string): AVerifier[] {
+  const cle = (id: string, prevu: string) => `${id} ${prevu}`
+  const comptes = new Set(releve ? mouvementsDepuis(lignes, releve, auj).map((m) => cle(m.ligne.id, m.prevu)) : [])
+  const resultat = new Map<string, AVerifier>()
+  for (const m of mouvements(lignes, decalerJours(auj, -JOURS_A_VERIFIER - 1), auj)) {
+    const k = cle(m.ligne.id, m.le)
+    resultat.set(k, { ligne: m.ligne, prevu: m.le, montant: m.montant, passe: true, compte: comptes.has(k) })
+  }
+  for (const a of releve?.en_attente ?? []) {
+    const trouve = retrouver(lignes, a)
+    if (!trouve || trouve.prevu > auj) continue
+    const k = cle(trouve.ligne.id, trouve.prevu)
+    resultat.set(k, {
+      ...trouve,
+      montant: (trouve.ligne.sens === 'revenu' ? 1 : -1) * Number(trouve.ligne.montant),
+      passe: comptes.has(k),
+      compte: comptes.has(k),
+    })
+  }
+  return [...resultat.values()].sort((a, b) => b.prevu.localeCompare(a.prevu))
+}
+
+/** Le solde que la banque devrait afficher, d'après l'app, si les mouvements non cochés ne sont pas encore passés. */
+export function soldeAttendu(calcule: number, liste: AVerifier[], passes: (v: AVerifier) => boolean): number {
+  const total = liste
+    .filter((v) => v.compte && !passes(v))
+    .reduce((s, v) => s - enCentimes(v.montant), enCentimes(calcule))
   return total / 100
 }

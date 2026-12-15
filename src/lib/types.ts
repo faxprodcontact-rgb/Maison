@@ -190,6 +190,9 @@ export type LigneMensuelle = {
   cree_le: string
 }
 
+/** Un mouvement du mensuel pas encore passé à la banque : la ligne, et le jour où il était prévu. */
+export type EnAttente = { ligne: string; le: string }
+
 /** Un relevé du solde du compte commun, saisi à la main : le dernier fait foi. */
 export type ReleveCompte = {
   id: string
@@ -197,4 +200,6 @@ export type ReleveCompte = {
   le: string
   cree_par: string | null
   cree_le: string
+  /** Ce qui était prévu avant le relevé mais pas encore passé à la banque : l'app le compte juste après */
+  en_attente?: EnAttente[]
 }

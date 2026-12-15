@@ -1,9 +1,11 @@
 import { ChevronDown, Landmark, Plus, Receipt, Repeat } from 'lucide-react'
 import { type FormEvent, type ReactNode, useMemo, useState } from 'react'
 import { euros, lireMontant } from '../lib/categories'
-import { aujourdhui, jourAvecAnnee, majuscule, nomMois } from '../lib/dates'
+import { aujourdhui, jourAvecAnnee, jourComplet, majuscule, nomMois } from '../lib/dates'
 import { useFoyer } from '../lib/foyer'
 import {
+  type AVerifier,
+  aVerifier,
   bilanDuMois,
   bilanRegulier,
   chaine,
@@ -12,9 +14,10 @@ import {
   decalerMois,
   historique,
   moisDe,
-  mouvements,
+  mouvementsDepuis,
   premierJour,
   remplacees,
+  soldeAttendu,
   soldeAu,
 } from '../lib/mensuel'
 import { table } from '../lib/supabase'
@@ -40,6 +43,12 @@ function deMois(mois: string): string {
 /** « le 1er », « le 15 » */
 function leJour(jour: number): string {
   return jour === 1 ? 'le 1er' : `le ${jour}`
+}
+
+/** « samedi 5 » ; avec le mois s'il n'est pas celui d'aujourd'hui */
+function jourEtMois(date: string): string {
+  const jour = jourComplet(date)
+  return moisDe(date) === moisDe(aujourdhui()) ? jour.split(' ').slice(0, 2).join(' ') : jour
 }
 
 /** « 1 103,86 € », « −12,40 € » */
@@ -108,7 +117,7 @@ export function OngletMensuel() {
       depart: mois[0]?.mois ?? null,
       solde: releve ? soldeAu(toutes, releve, auj) : null,
       soldeFinDuMois: releve ? soldeAu(toutes, releve, finDuMois) : null,
-      aVenir: mouvements(toutes, auj, finDuMois, releve?.le === auj ? releve.cree_le : undefined),
+      aVenir: releve ? mouvementsDepuis(toutes, releve, finDuMois).filter((m) => m.le > auj) : [],
     }
   }, [lignes, moisCourant, releve, auj, finDuMois])
 
@@ -216,11 +225,16 @@ export function OngletMensuel() {
         <Section titre={`D’ici fin ${nomMoisCourant}`}>
           <Liste>
             {vue.aVenir.map((m) => (
-              <li key={`${m.ligne.id}-${m.le}`} className="flex items-center gap-3 px-4 py-3">
+              <li key={`${m.ligne.id}-${m.prevu}`} className="flex items-center gap-3 px-4 py-3">
                 <span className="chiffre grid size-11 shrink-0 place-items-center rounded-[0.9rem] bg-zone-doux text-[1.15rem]">
                   {Number(m.le.slice(8))}
                 </span>
-                <span className="min-w-0 flex-1 truncate font-bold">{m.ligne.titre}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-bold">{m.ligne.titre}</span>
+                  {m.prevu !== m.le && (
+                    <span className="block text-[0.85rem] text-encre-2">En attente, prévu {jourEtMois(m.prevu)}</span>
+                  )}
+                </span>
                 <span className={`nombre shrink-0 font-extrabold ${m.montant > 0 ? 'text-ok' : ''}`}>{signe(m.montant)}</span>
               </li>
             ))}
@@ -370,7 +384,9 @@ export function OngletMensuel() {
       </Sheet>
 
       <Sheet ouvert={soldeOuvert} fermer={() => setSoldeOuvert(false)} titre="Solde du compte commun">
-        {soldeOuvert && <FormulaireSolde calcule={vue.solde} fini={() => setSoldeOuvert(false)} />}
+        {soldeOuvert && lignes && (
+          <FormulaireSolde calcule={vue.solde} lignes={lignes} releve={releve} fini={() => setSoldeOuvert(false)} />
+        )}
       </Sheet>
     </>
   )
@@ -386,20 +402,36 @@ function Total({ montant, suffixe = 'par mois' }: { montant: number; suffixe?: s
 }
 
 /** Le solde affiché par la banque : l'app repart de là. */
-function FormulaireSolde({ calcule, fini }: { calcule: number | null; fini: () => void }) {
+function FormulaireSolde({
+  calcule,
+  lignes,
+  releve,
+  fini,
+}: {
+  calcule: number | null
+  lignes: LigneMensuelle[]
+  releve: ReleveCompte | null
+  fini: () => void
+}) {
   const { moi } = useFoyer()
   const toast = useToast()
   const [texte, setTexte] = useState(calcule !== null ? String(calcule).replace('.', ',') : '')
   const valeur = lireSolde(texte)
+  const liste = useMemo(() => aVerifier(lignes, releve, aujourdhui()), [lignes, releve])
+  const [reponses, setReponses] = useState<Record<string, boolean>>({})
+  const cle = (v: AVerifier) => `${v.ligne.id} ${v.prevu}`
+  const passe = (v: AVerifier) => reponses[cle(v)] ?? v.passe
+  const attendu = calcule !== null ? soldeAttendu(calcule, liste, passe) : null
 
   async function enregistrer(e: FormEvent) {
     e.preventDefault()
     if (valeur === null) return
     fini()
-    const { error } = await table('compte').insert({ solde: valeur, le: aujourdhui(), cree_par: moi.cle })
+    const en_attente = liste.filter((v) => !passe(v)).map((v) => ({ ligne: v.ligne.id, le: v.prevu }))
+    const { error } = await table('compte').insert({ solde: valeur, le: aujourdhui(), cree_par: moi.cle, en_attente })
     if (error) toast(`Solde non enregistré : ${error.message}`)
-    else if (calcule !== null && Math.abs(valeur - calcule) >= 0.01)
-      toast(`Solde mis à jour : ${signe(Math.round((valeur - calcule) * 100) / 100)} par rapport au calcul.`)
+    else if (attendu !== null && Math.abs(valeur - attendu) >= 0.01)
+      toast(`Solde mis à jour : ${signe(Math.round((valeur - attendu) * 100) / 100)} par rapport au calcul.`)
     else toast('Solde mis à jour.')
   }
 
@@ -424,8 +456,40 @@ function FormulaireSolde({ calcule, fini }: { calcule: number | null; fini: () =
           <span className="chiffre text-[1.8rem] text-encre-2">€</span>
         </span>
       </label>
-      {calcule !== null && (
-        <p className="mb-5 text-[0.85rem] text-encre-3">D’après l’app : {montantSigne(calcule)}. Mettez le vrai montant s’il y a eu une dépense non notée.</p>
+      {attendu !== null && (
+        <p className="mb-5 text-[0.85rem] text-encre-3" aria-live="polite">D’après l’app : {montantSigne(attendu)}. Mettez le vrai montant s’il y a eu une dépense non notée.</p>
+      )}
+      {liste.length > 0 && (
+        <fieldset className="mt-6">
+          <legend className="text-[1.08rem] font-extrabold">Déjà passé à la banque ?</legend>
+          <p className="mt-1 mb-2 text-[0.88rem] text-encre-2">
+            Décochez ce que vous ne voyez pas encore sur le compte : l’app le comptera le prochain jour ouvré.
+          </p>
+          <ul>
+            {liste.map((v) => (
+              <li key={cle(v)}>
+                <label className="flex min-h-11 cursor-pointer items-center gap-3 py-2">
+                  <input
+                    type="checkbox"
+                    className="size-6 shrink-0 accent-[var(--zone-levre)]"
+                    checked={passe(v)}
+                    onChange={(e) => {
+                      const coche = e.target.checked
+                      setReponses((r) => ({ ...r, [cle(v)]: coche }))
+                    }}
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-bold">{v.ligne.titre}</span>
+                    <span className="block text-[0.85rem] text-encre-2">
+                      {passe(v) ? `Prévu ${jourEtMois(v.prevu)}` : `En attente, prévu ${jourEtMois(v.prevu)}`}
+                    </span>
+                  </span>
+                  <span className={`nombre shrink-0 font-extrabold ${v.montant > 0 ? 'text-ok' : ''}`}>{signe(v.montant)}</span>
+                </label>
+              </li>
+            ))}
+          </ul>
+        </fieldset>
       )}
       <button type="submit" className="bouton bouton-principal mt-4 w-full" disabled={valeur === null}>
         Enregistrer le solde
